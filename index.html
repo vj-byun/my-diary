@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>오늘의 기록 - 종이 다이어리</title>
+    <title>Diary - 감성 종이 다이어리</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Noto Sans KR & Gowun Batang (따뜻한 명조/감성 폰트) -->
+    <!-- Google Fonts: Gowun Batang & Noto Sans KR -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
-    
+
     <script>
         tailwind.config = {
             theme: {
@@ -27,6 +27,7 @@
                             ink: '#2C3E50',
                             muted: '#5D6D7E',
                             accent: '#5DADE2',
+                            accentDark: '#3498DB',
                             accentLight: '#E1F0FA',
                             highlight: '#D4EBF9',
                             desk: '#D6EAF8',
@@ -41,7 +42,7 @@
         /* 전체 배경: 차분하고 맑은 파스텔 블루 그라데이션 및 미세한 도트 텍스처 */
         body {
             background: linear-gradient(135deg, #EBF5FB 0%, #D6EAF8 100%);
-            background-image: 
+            background-image:
                 radial-gradient(rgba(93, 173, 226, 0.14) 1px, transparent 0),
                 radial-gradient(rgba(127, 179, 213, 0.1) 1px, transparent 0),
                 linear-gradient(135deg, #EBF5FB 0%, #D6EAF8 100%);
@@ -52,11 +53,17 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* 종이 질감 효과 (아주 연한 하늘빛이 감도는 아이스 블루) */
+        /* 종이 질감 효과 (아주 연한 하늘빛이 감도는 화이트) */
         .paper-texture {
             background-color: #F7FBFE;
-            background-image: linear-gradient(to right, rgba(169, 204, 227, 0.22) 0%, rgba(247, 251, 254, 0) 6%, rgba(247, 251, 254, 0) 96%, rgba(93, 109, 126, 0.06) 100%);
-            box-shadow: 
+            background-image: linear-gradient(
+                to right,
+                rgba(169, 204, 227, 0.24) 0%,
+                rgba(247, 251, 254, 0) 6%,
+                rgba(247, 251, 254, 0) 96%,
+                rgba(93, 109, 126, 0.06) 100%
+            );
+            box-shadow:
                 0 12px 30px -10px rgba(44, 62, 80, 0.14),
                 0 4px 10px -2px rgba(93, 173, 226, 0.12),
                 inset -2px 0 6px rgba(127, 179, 213, 0.1);
@@ -91,17 +98,14 @@
             transform-origin: left center;
         }
 
-        /* 다음 페이지로 넘어갈 때 (오른쪽 -> 왼쪽으로 접히며 사라짐) */
         .page-exit-next {
             transform: rotateY(-28deg) translateX(-18%) scale(0.96);
             opacity: 0;
         }
-        /* 이전 페이지로 넘어갈 때 (왼쪽 -> 오른쪽으로 펼쳐지며 사라짐) */
         .page-exit-prev {
             transform: rotateY(22deg) translateX(18%) scale(0.96);
             opacity: 0;
         }
-        /* 새 페이지 등장 대기 상태 */
         .page-enter-next {
             transform: rotateY(18deg) translateX(15%) scale(0.98);
             opacity: 0;
@@ -111,14 +115,14 @@
             opacity: 0;
         }
 
-        /* 책장 오른쪽 아래 모서리 접힘(Curl) 효과 (부드러운 하늘색 그라데이션) */
+        /* 책장 오른쪽 아래 모서리 접힘(Curl) 효과 */
         .page-corner-curl {
             position: absolute;
             bottom: 0;
             right: 0;
             width: 36px;
             height: 36px;
-            background: linear-gradient(135deg, transparent 48%, rgba(93, 173, 226, 0.2) 50%, #D4EBF9 56%, #F7FBFE 100%);
+            background: linear-gradient(135deg, transparent 48%, rgba(93, 173, 226, 0.22) 50%, #D4EBF9 56%, #F7FBFE 100%);
             box-shadow: -3px -3px 6px rgba(44, 62, 80, 0.08);
             border-top-left-radius: 8px;
             cursor: pointer;
@@ -130,7 +134,7 @@
             height: 48px;
         }
 
-        /* 타임테이블 및 메모장 스크롤바 커스텀 */
+        /* 커스텀 스크롤바 */
         .custom-scroll::-webkit-scrollbar {
             width: 5px;
         }
@@ -145,7 +149,7 @@
             background: #7FB3D5;
         }
 
-        /* 스프링 바인더 링 (슬레이트 블루/스카이 그레이) */
+        /* 스프링 바인더 링 */
         .ring-binder {
             width: 22px;
             height: 10px;
@@ -168,7 +172,6 @@
             min-height: 100%;
         }
 
-        /* 점선 줄칸을 정확히 line-height(36px)에 맞춰 그려주는 레이어 */
         .lined-notepad-bg {
             position: absolute;
             inset: 0;
@@ -180,7 +183,6 @@
                 rgba(127, 179, 213, 0.65) 35px,
                 rgba(127, 179, 213, 0.65) 36px
             );
-            /* 점선 느낌을 주기 위해 mask 적용 */
             -webkit-mask-image: repeating-linear-gradient(
                 to right,
                 #000 0px,
@@ -213,7 +215,7 @@
             background-attachment: local;
         }
 
-        /* ===== 앞표지(Front Cover) 스타일 ===== */
+        /* ===== 인터랙티브 앞표지(Front Cover) ===== */
         .diary-cover {
             position: absolute;
             inset: 0;
@@ -222,7 +224,6 @@
             transform-style: preserve-3d;
             backface-visibility: hidden;
             transition: transform 0.85s cubic-bezier(0.28, 0.82, 0.28, 1), opacity 0.65s ease;
-            /* 부드러운 하늘색 하드커버 패브릭/레더 질감 */
             background:
                 radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 0),
                 radial-gradient(rgba(44, 62, 80, 0.04) 1px, transparent 0),
@@ -240,20 +241,17 @@
             filter: brightness(1.02);
         }
 
-        /* 책이 열릴 때 앞표지가 왼쪽으로 3D 회전하며 사라짐 */
         .diary-cover.cover-opened {
             transform: rotateY(-155deg);
             opacity: 0;
             pointer-events: none;
         }
 
-        /* 앞표지 스티치(바느질) 프레임 */
         .cover-stitch-frame {
             border: 1.5px dashed rgba(255, 255, 255, 0.65);
             box-shadow: inset 0 0 0 1px rgba(44, 62, 80, 0.06);
         }
 
-        /* 양각(Embossed) 느낌이 나는 Diary 타이틀 */
         .cover-title-emboss {
             color: #FFFFFF;
             text-shadow:
@@ -261,7 +259,6 @@
                 0 3px 8px rgba(41, 128, 185, 0.35);
         }
 
-        /* 표지 하단으로 살짝 내려온 리본 책갈피 */
         .cover-ribbon {
             position: absolute;
             bottom: -14px;
@@ -278,13 +275,17 @@
             transform: translateY(3px);
         }
 
-        /* 표지 열기 안내 텍스트 은은한 깜빡임 */
         @keyframes softPulse {
             0%, 100% { opacity: 0.72; }
             50% { opacity: 1; }
         }
         .hint-pulse {
             animation: softPulse 2.4s ease-in-out infinite;
+        }
+
+        /* 모달 기본 완전 숨김 보장 */
+        .modal-hidden {
+            display: none !important;
         }
     </style>
 </head>
@@ -294,66 +295,54 @@
     <div class="w-full max-w-2xl mx-auto flex flex-col">
 
         <!-- 상단 컨트롤 헤더 -->
-        <header class="flex items-center justify-between mb-3 px-2">
-            <div class="flex items-center gap-2">
-                <button id="prevMonthBtn" class="p-2 rounded-full bg-paper-card/80 hover:bg-paper-card text-paper-muted hover:text-paper-ink shadow-sm transition active:scale-95" title="이전 달">
+        <header class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1 sm:px-2">
+            <!-- 좌측: 달력 이동 -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="prevMonthBtn" type="button" class="p-2 rounded-full bg-paper-card/85 hover:bg-paper-card text-paper-muted hover:text-paper-ink shadow-sm transition active:scale-95" title="이전 달">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
                 </button>
-                <button id="calendarToggleBtn" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-paper-card/90 hover:bg-paper-card shadow-sm border border-paper-line/70 text-sm font-medium text-paper-ink transition active:scale-95">
+                <button id="calendarToggleBtn" type="button" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-paper-card/90 hover:bg-paper-card shadow-sm border border-paper-line/80 text-xs sm:text-sm font-medium text-paper-ink transition active:scale-95">
                     <svg class="w-4 h-4 text-paper-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                     <span id="headerMonthLabel" class="font-serif">2026년 12월</span>
                 </button>
-                <button id="nextMonthBtn" class="p-2 rounded-full bg-paper-card/80 hover:bg-paper-card text-paper-muted hover:text-paper-ink shadow-sm transition active:scale-95" title="다음 달">
+                <button id="nextMonthBtn" type="button" class="p-2 rounded-full bg-paper-card/85 hover:bg-paper-card text-paper-muted hover:text-paper-ink shadow-sm transition active:scale-95" title="다음 달">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
                 </button>
             </div>
 
-            <div class="flex items-center gap-2">
-                <span id="saveStatus" class="text-[11px] text-paper-muted opacity-0 transition-opacity duration-300 hidden sm:inline">저장됨</span>
-                <button id="closeCoverBtn" class="px-3 py-1.5 rounded-full bg-paper-card/90 hover:bg-paper-card border border-paper-line/80 text-paper-ink text-xs font-medium shadow-sm transition active:scale-95 flex items-center gap-1" title="앞표지로 돌아가기">
-                    <svg class="w-3.5 h-3.5 text-paper-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                    표지
+            <!-- 우측: 저장상태, 백업, 복원, 표지, 오늘로 이동 -->
+            <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                <span id="saveStatus" class="text-[11px] text-paper-muted opacity-0 transition-opacity duration-300 hidden md:inline mr-0.5">저장됨</span>
+                
+                <button id="backupBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-paper-card/90 hover:bg-paper-card border border-paper-line/80 text-paper-ink text-xs font-medium shadow-sm transition active:scale-95 flex items-center gap-1" title="기록을 JSON 파일로 백업">
+                    <svg class="w-3.5 h-3.5 text-paper-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <span>백업</span>
                 </button>
-                <button id="todayBtn" class="px-3.5 py-1.5 rounded-full bg-paper-accent text-white text-xs font-medium shadow-sm hover:bg-[#3498DB] transition active:scale-95">
+
+                <button id="restoreBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-paper-card/90 hover:bg-paper-card border border-paper-line/80 text-paper-ink text-xs font-medium shadow-sm transition active:scale-95 flex items-center gap-1" title="백업 JSON 파일에서 기록 복원">
+                    <svg class="w-3.5 h-3.5 text-paper-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    <span>복원</span>
+                </button>
+                <input id="restoreFileInput" type="file" accept=".json,application/json" style="display:none;" />
+
+                <button id="closeCoverBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-paper-card/90 hover:bg-paper-card border border-paper-line/80 text-paper-ink text-xs font-medium shadow-sm transition active:scale-95 flex items-center gap-1" title="앞표지로 돌아가기">
+                    <svg class="w-3.5 h-3.5 text-paper-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    <span>표지</span>
+                </button>
+
+                <button id="todayBtn" type="button" class="px-3 py-1.5 rounded-full bg-paper-accent text-white text-xs font-medium shadow-sm hover:bg-paper-accentDark transition active:scale-95">
                     오늘로 이동
                 </button>
             </div>
         </header>
 
-        <!-- 달력 팝업 (토글) -->
-        <div id="calendarPopup" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/25 backdrop-blur-[2px] p-4">
-            <div class="bg-paper-card rounded-2xl shadow-2xl border border-paper-line w-full max-w-xs p-5 transform transition-all">
-                <div class="flex items-center justify-between mb-4">
-                    <button id="calPrevMonth" class="p-1.5 rounded-full hover:bg-paper-bg text-paper-muted">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                    </button>
-                    <h3 id="calMonthTitle" class="font-serif font-bold text-base text-paper-ink">2026년 12월</h3>
-                    <button id="calNextMonth" class="p-1.5 rounded-full hover:bg-paper-bg text-paper-muted">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                    </button>
-                </div>
-                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-paper-muted mb-2">
-                    <div class="text-rose-500">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-blue-500">토</div>
-                </div>
-                <div id="calGrid" class="grid grid-cols-7 gap-1 text-center text-sm">
-                    <!-- JS로 날짜 렌더링 -->
-                </div>
-                <div class="mt-4 pt-3 border-t border-paper-line flex justify-between items-center">
-                    <span class="text-[11px] text-paper-muted flex items-center gap-1">
-                        <span class="w-1.5 h-1.5 rounded-full bg-paper-accent inline-block"></span> 기록 있음
-                    </span>
-                    <button id="closeCalendarBtn" class="px-3 py-1 text-xs rounded-lg bg-paper-bg hover:bg-paper-line text-paper-ink transition">닫기</button>
-                </div>
-            </div>
-        </div>
-
         <!-- 다이어리 책 무대 (3D Perspective) -->
         <div class="book-stage relative w-full">
-            <!-- 뒤쪽 겹쳐진 종이 레이어 (입체감 연출 - 부드러운 하늘색) -->
+            <!-- 뒤쪽 겹쳐진 종이 레이어 (입체감) -->
             <div class="absolute inset-0 bg-[#E6F2FA] rounded-2xl transform translate-x-1.5 translate-y-1.5 border border-[#C5DFEE] -z-10"></div>
             <div class="absolute inset-0 bg-[#D8EBF7] rounded-2xl transform translate-x-3 translate-y-3 border border-[#A9CCE3] -z-20"></div>
 
-            <!-- 왼쪽 스프링 바인더 장식 (모바일에서도 살짝 보이도록) -->
+            <!-- 왼쪽 스프링 바인더 장식 -->
             <div class="hidden sm:flex flex-col justify-between py-10 absolute -left-3 top-0 bottom-0 z-30 pointer-events-none">
                 <div class="flex items-center -space-x-2"><div class="ring-binder"></div><div class="ring-hole"></div></div>
                 <div class="flex items-center -space-x-2"><div class="ring-binder"></div><div class="ring-hole"></div></div>
@@ -364,45 +353,42 @@
             </div>
 
             <!-- 실제 넘겨지는 다이어리 페이지 -->
-            <main id="diaryPage" class="diary-page paper-texture notebook-spine rounded-2xl border border-paper-line overflow-hidden relative flex flex-col min-h-[76vh] max-h-[84vh]">
+            <main id="diaryPage" class="diary-page paper-texture notebook-spine rounded-2xl border border-paper-line overflow-hidden relative flex flex-col min-h-[75vh] max-h-[82vh]">
                 
-                <!-- 페이지 상단: 날짜 및 기분 선택 (날짜 옆 빈 공간 터치 시 앞표지로 닫기) -->
+                <!-- 페이지 상단: 메모장 전환 버튼 & 날짜 표시 (날짜 옆 빈 공간 터치 시 앞표지로 닫기) -->
                 <section id="pageHeaderArea" class="px-5 sm:px-8 pt-4 pb-4 border-b border-paper-line bg-gradient-to-b from-paper-card to-paper-bg/30 cursor-pointer" title="빈 공간을 터치하면 앞표지로 돌아갑니다">
                     
-                    <!-- 오늘 날짜 바로 위: 메모장 / 일정표 전환 버튼 영역 -->
+                    <!-- 오늘 날짜 바로 위: 메모장 / 일정표 전환 버튼 -->
                     <div class="flex items-center justify-between mb-3">
-                        <div class="flex items-center gap-1.5 cursor-default">
+                        <div class="flex items-center gap-2 cursor-default">
                             <button id="notepadToggleBtn" type="button" class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition active:scale-95 bg-paper-card border-paper-line text-paper-muted hover:text-paper-ink hover:border-paper-accent/70" title="메모장 모드 전환">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                 <span id="notepadToggleLabel">메모장</span>
                             </button>
-                            <span id="modeHintBadge" class="text-[10px] text-paper-muted/80 hidden sm:inline">일정표 모드</span>
+                            <span id="modeHintBadge" class="text-[10px] text-paper-muted/80">일정표 모드</span>
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap items-end justify-between gap-3">
-                        <!-- 날짜 표시 -->
-                        <div class="flex items-baseline gap-2.5 cursor-default">
-                            <span id="pageDayNum" class="font-serif text-4xl sm:text-5xl font-bold text-paper-ink tracking-tight leading-none">17</span>
-                            <div class="flex flex-col">
-                                <span id="pageYearMonth" class="text-[11px] sm:text-xs font-medium text-paper-muted tracking-wider">2026. 12</span>
-                                <span id="pageWeekday" class="font-serif text-sm sm:text-base font-bold text-paper-accent">목요일</span>
-                            </div>
+                    <!-- 날짜 표시 (기분 이모지/한 줄 기록 없이 깔끔한 노트 스타일) -->
+                    <div class="flex items-baseline gap-2.5 cursor-default w-fit">
+                        <span id="pageDayNum" class="font-serif text-4xl sm:text-5xl font-bold text-paper-ink tracking-tight leading-none">17</span>
+                        <div class="flex flex-col">
+                            <span id="pageYearMonth" class="text-[11px] sm:text-xs font-medium text-paper-muted tracking-wider">2026. 12</span>
+                            <span id="pageWeekday" class="font-serif text-sm sm:text-base font-bold text-paper-accent">목요일</span>
                         </div>
                     </div>
                 </section>
 
-                <!-- 페이지 중앙: 시간대별 타임테이블 메모 영역 (일정표 모드) -->
+                <!-- 페이지 중앙 1: 시간대별 타임테이블 메모 영역 (일정표 모드) -->
                 <section id="timelineContainer" class="flex-1 overflow-y-auto custom-scroll px-4 sm:px-8 py-2">
                     <div id="timelineList" class="divide-y divide-paper-line/70">
                         <!-- JS로 06:00 ~ 24:00 시간대 행 생성 -->
                     </div>
                 </section>
 
-                <!-- 페이지 중앙: 공책 줄칸 점선 전체 메모장 영역 (메모장 모드) -->
+                <!-- 페이지 중앙 2: 공책 줄칸 점선 전체 메모장 영역 (메모장 모드) -->
                 <section id="notepadContainer" class="hidden flex-1 overflow-y-auto custom-scroll px-5 sm:px-8 py-4 cursor-text">
                     <div class="lined-notepad-wrap">
-                        <!-- 공책 줄칸 점선 배경 레이어 -->
                         <div class="lined-notepad-bg" aria-hidden="true"></div>
                         <textarea id="freeNotepadTextarea"
                             placeholder="점선 줄칸 위를 터치하여 오늘의 생각과 메모를 자유롭게 적어보세요..."
@@ -410,14 +396,14 @@
                     </div>
                 </section>
 
-                <!-- 페이지 하단: 페이지 번호 및 넘기기 안내 -->
-                <footer class="px-5 sm:px-8 py-2.5 border-t border-paper-line/60 bg-paper-card/80 flex items-center justify-between text-[11px] text-paper-muted">
-                    <button id="prevDayBtn" class="flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-paper-bg text-paper-ink transition active:scale-95">
+                <!-- 페이지 하단: 페이지 번호 및 넘기기 -->
+                <footer class="px-5 sm:px-8 py-2.5 border-t border-paper-line/60 bg-paper-card/85 flex items-center justify-between text-[11px] text-paper-muted">
+                    <button id="prevDayBtn" type="button" class="flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-paper-bg text-paper-ink transition active:scale-95">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                         이전 날
                     </button>
                     <span id="pageFooterCount" class="font-serif tracking-wider">- 17 -</span>
-                    <button id="nextDayBtn" class="flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-paper-bg text-paper-ink transition active:scale-95 mr-6">
+                    <button id="nextDayBtn" type="button" class="flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-paper-bg text-paper-ink transition active:scale-95 mr-6">
                         다음 날
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     </button>
@@ -429,64 +415,95 @@
 
             <!-- 인터랙티브 앞표지 (Front Cover) -->
             <div id="diaryCover" class="diary-cover rounded-2xl border border-[#7FB3D5] p-6 sm:p-8 flex flex-col justify-between" role="button" tabindex="0" aria-label="다이어리 표지 열기">
-                <!-- 스티치 프레임 -->
                 <div class="cover-stitch-frame flex-1 rounded-xl flex flex-col items-center justify-between py-12 px-6 relative">
-                    <!-- 상단 작은 장식 & 연도 -->
                     <div class="flex flex-col items-center gap-2">
                         <div class="w-10 h-[1px] bg-white/70"></div>
                         <span id="coverYearLabel" class="font-serif text-sm tracking-[0.28em] text-white/95 font-medium">2026</span>
                     </div>
 
-                    <!-- 중앙 메인 타이틀 -->
                     <div class="flex flex-col items-center text-center my-6">
                         <h1 class="cover-title-emboss font-serif text-6xl sm:text-7xl font-bold tracking-wider">Diary</h1>
                         <p class="mt-3 text-xs sm:text-sm tracking-[0.22em] text-white/85 uppercase font-light">Daily Record</p>
                     </div>
 
-                    <!-- 하단 터치 안내 -->
                     <div class="flex flex-col items-center gap-2">
                         <span class="hint-pulse px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-[2px] border border-white/40 text-xs sm:text-sm text-white font-medium tracking-wide">
                             표지를 터치하여 열기
                         </span>
                     </div>
                 </div>
-
-                <!-- 표지 아래로 살짝 나온 리본 책갈피 -->
                 <div class="cover-ribbon"></div>
             </div>
         </div>
 
         <!-- 하단 조작 팁 -->
-        <p id="bottomTipText" class="text-center text-[11px] text-paper-muted mt-4">
+        <p class="text-center text-[11px] text-paper-muted mt-4 px-2">
             좌우로 스와이프하거나 모서리를 눌러 종이를 넘겨보세요. 상단 메모장 버튼을 누르면 줄칸 메모장으로 바뀝니다.
         </p>
     </div>
 
-    <!-- 시간대 메모 작성/수정 모달 -->
-    <div id="memoModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/30 backdrop-blur-[2px] p-0 sm:p-4">
+    <!-- 달력 팝업 모달 (기본 숨김) -->
+    <div id="calendarPopup" class="modal-hidden fixed inset-0 z-50 flex items-center justify-center bg-black/25 backdrop-blur-[2px] p-4">
+        <div class="bg-paper-card rounded-2xl shadow-2xl border border-paper-line w-full max-w-xs p-5 transform transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <button id="calPrevMonth" type="button" class="p-1.5 rounded-full hover:bg-paper-bg text-paper-muted">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <h3 id="calMonthTitle" class="font-serif font-bold text-base text-paper-ink">2026년 12월</h3>
+                <button id="calNextMonth" type="button" class="p-1.5 rounded-full hover:bg-paper-bg text-paper-muted">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-paper-muted mb-2">
+                <div class="text-rose-500">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-blue-500">토</div>
+            </div>
+            <div id="calGrid" class="grid grid-cols-7 gap-1 text-center text-sm"></div>
+            <div class="mt-4 pt-3 border-t border-paper-line flex justify-between items-center">
+                <span class="text-[11px] text-paper-muted flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-paper-accent inline-block"></span> 기록 있음
+                </span>
+                <button id="closeCalendarBtn" type="button" class="px-3 py-1 text-xs rounded-lg bg-paper-bg hover:bg-paper-line text-paper-ink transition">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 시간대 메모 작성/수정 모달 (기본 숨김) -->
+    <div id="memoModal" class="modal-hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/30 backdrop-blur-[2px] p-0 sm:p-4">
         <div class="bg-paper-card w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-paper-line p-5 sm:p-6 transform transition-all">
             <div class="flex items-center justify-between mb-3">
                 <div class="flex items-center gap-2">
                     <span id="modalTimeBadge" class="px-2.5 py-1 rounded-full bg-paper-accentLight text-paper-accent font-serif font-bold text-sm">09:00</span>
                     <span id="modalDateText" class="text-xs text-paper-muted">12월 17일 목요일</span>
                 </div>
-                <button id="closeModalBtn" class="p-1.5 rounded-full hover:bg-paper-bg text-paper-muted">
+                <button id="closeModalBtn" type="button" class="p-1.5 rounded-full hover:bg-paper-bg text-paper-muted">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
-            
+
             <textarea id="memoTextarea" rows="4"
                 placeholder="이 시간에 있었던 일이나 할 일을 편하게 적어보세요..."
                 class="w-full rounded-xl bg-paper-bg/60 border border-paper-line focus:border-paper-accent focus:bg-white outline-none p-3.5 text-sm text-paper-ink resize-none transition leading-relaxed font-serif"></textarea>
-            
+
             <div class="flex items-center justify-between mt-4">
-                <button id="deleteMemoBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium text-rose-500 hover:bg-rose-50 transition hidden">
+                <button id="deleteMemoBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium text-rose-500 hover:bg-rose-50 transition hidden">
                     메모 삭제
                 </button>
                 <div class="flex items-center gap-2 ml-auto">
-                    <button id="cancelMemoBtn" class="px-4 py-2 rounded-xl text-xs font-medium text-paper-muted hover:bg-paper-bg transition">취소</button>
-                    <button id="saveMemoBtn" class="px-5 py-2 rounded-xl text-xs font-medium bg-paper-accent text-white hover:bg-[#3498DB] shadow-sm transition active:scale-95">저장하기</button>
+                    <button id="cancelMemoBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium text-paper-muted hover:bg-paper-bg transition">취소</button>
+                    <button id="saveMemoBtn" type="button" class="px-5 py-2 rounded-xl text-xs font-medium bg-paper-accent text-white hover:bg-paper-accentDark shadow-sm transition active:scale-95">저장하기</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 백업/복원 확인 및 알림 모달 (기본 숨김) -->
+    <div id="backupModal" class="modal-hidden fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-[2px] p-4">
+        <div class="bg-paper-card w-full max-w-sm rounded-2xl shadow-2xl border border-paper-line p-5 sm:p-6">
+            <h3 id="backupModalTitle" class="font-serif font-bold text-base text-paper-ink mb-2">알림</h3>
+            <p id="backupModalDesc" class="text-xs sm:text-sm text-paper-muted leading-relaxed mb-4"></p>
+            <div class="flex items-center justify-end gap-2">
+                <button id="backupModalCancelBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium text-paper-muted hover:bg-paper-bg transition">취소</button>
+                <button id="backupModalConfirmBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-paper-accent text-white hover:bg-paper-accentDark shadow-sm transition active:scale-95">확인</button>
             </div>
         </div>
     </div>
@@ -494,17 +511,16 @@
     <script>
         // ===== 전역 상태 관리 =====
         const STORAGE_KEY = 'paper_diary_data_v1';
-        const START_HOUR = 6;   // 오전 6시
-        const END_HOUR = 24;    // 밤 12시 (자정)
+        const START_HOUR = 6;
+        const END_HOUR = 24;
         const WEEKDAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
 
         let currentDate = new Date();
         let calendarViewDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
         let activeEditHour = null;
         let isAnimating = false;
-        let isNotepadMode = false; // false: 일정표(시간대), true: 점선 줄칸 메모장
+        let isNotepadMode = false;
 
-        // localStorage에서 데이터 불러오기
         function loadAllData() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -517,7 +533,6 @@
 
         let diaryData = loadAllData();
 
-        // localStorage에 데이터 저장하기
         function saveAllData() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(diaryData));
@@ -527,7 +542,6 @@
             }
         }
 
-        // 저장됨 표시 깜빡임
         let saveTimer;
         function showSaveIndicator() {
             const el = document.getElementById('saveStatus');
@@ -539,7 +553,6 @@
             }, 1500);
         }
 
-        // 날짜 포맷 키 (YYYY-MM-DD)
         function formatDateKey(date) {
             const y = date.getFullYear();
             const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -547,7 +560,6 @@
             return `${y}-${m}-${d}`;
         }
 
-        // 시간 포맷 (06:00, 오전 6시 등)
         function formatHourLabel(hour) {
             const h = hour === 24 ? 0 : hour;
             return `${String(h).padStart(2, '0')}:00`;
@@ -560,15 +572,15 @@
             return `오후 ${hour - 12}시`;
         }
 
-        // 특정 날짜의 데이터 가져오기 (없으면 빈 객체)
         function getDayData(dateKey) {
             if (!diaryData[dateKey]) {
                 diaryData[dateKey] = {
-                    mood: '',
-                    dailyLine: '',
                     slots: {},
                     notepad: ''
                 };
+            }
+            if (!diaryData[dateKey].slots || typeof diaryData[dateKey].slots !== 'object') {
+                diaryData[dateKey].slots = {};
             }
             if (typeof diaryData[dateKey].notepad !== 'string') {
                 diaryData[dateKey].notepad = '';
@@ -576,15 +588,23 @@
             return diaryData[dateKey];
         }
 
-        // 특정 날짜에 기록이 있는지 확인 (달력 점 표시용 - 메모장 내용 포함)
         function hasRecord(dateKey) {
             const day = diaryData[dateKey];
             if (!day) return false;
             if (day.notepad && day.notepad.trim() !== '') return true;
-            return Object.values(day.slots || {}).some(text => text && text.trim() !== '');
+            return Object.values(day.slots || {}).some(text => typeof text === 'string' && text.trim() !== '');
         }
 
-        // ===== UI 렌더링 함수 =====
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // ===== DOM 참조 =====
         const diaryPageEl = document.getElementById('diaryPage');
         const pageDayNumEl = document.getElementById('pageDayNum');
         const pageYearMonthEl = document.getElementById('pageYearMonth');
@@ -601,7 +621,6 @@
 
         function applyModeUI() {
             if (isNotepadMode) {
-                // 메모장 모드 활성화: 시간대 숨기고 점선 줄칸 메모장 표시
                 timelineContainerEl.classList.add('hidden');
                 notepadContainerEl.classList.remove('hidden');
 
@@ -610,7 +629,6 @@
                 notepadToggleLabelEl.textContent = '일정표';
                 modeHintBadgeEl.textContent = '메모장 모드';
             } else {
-                // 일정표 모드: 시간대 표시하고 메모장 숨김
                 notepadContainerEl.classList.add('hidden');
                 timelineContainerEl.classList.remove('hidden');
 
@@ -635,14 +653,12 @@
             const dateKey = formatDateKey(currentDate);
             const dayData = getDayData(dateKey);
 
-            // 헤더 및 날짜 영역 업데이트
             headerMonthLabelEl.textContent = `${y}년 ${m}월`;
             pageDayNumEl.textContent = String(d).padStart(2, '0');
             pageYearMonthEl.textContent = `${y}. ${String(m).padStart(2, '0')}`;
             pageWeekdayEl.textContent = w;
             pageFooterCountEl.textContent = `- ${d} -`;
 
-            // 주말 색상 포인트
             if (currentDate.getDay() === 0) {
                 pageWeekdayEl.className = 'font-serif text-sm sm:text-base font-bold text-rose-500';
             } else if (currentDate.getDay() === 6) {
@@ -651,7 +667,6 @@
                 pageWeekdayEl.className = 'font-serif text-sm sm:text-base font-bold text-paper-accent';
             }
 
-            // 자유 메모장 내용
             freeNotepadTextareaEl.value = dayData.notepad || '';
 
             // 시간대별 타임테이블 렌더링
@@ -668,14 +683,13 @@
                 const row = document.createElement('button');
                 row.type = 'button';
                 row.className = `w-full text-left flex items-start gap-3 py-2.5 px-2.5 sm:px-3 rounded-lg transition group ${
-                    hasMemo 
-                        ? 'bg-paper-highlight/70 hover:bg-paper-highlight my-0.5' 
+                    hasMemo
+                        ? 'bg-paper-highlight/80 hover:bg-paper-highlight my-0.5'
                         : 'hover:bg-paper-bg/70'
-                } ${isNowHour && !hasMemo ? 'bg-paper-accentLight/35' : ''}`;
+                } ${isNowHour && !hasMemo ? 'bg-paper-accentLight/40' : ''}`;
 
                 row.onclick = () => openMemoModal(hour);
 
-                // 시간 라벨
                 const timeCol = document.createElement('div');
                 timeCol.className = 'w-14 shrink-0 flex flex-col items-start pt-0.5';
                 timeCol.innerHTML = `
@@ -683,10 +697,9 @@
                     <span class="text-[9px] text-paper-muted/70">${formatKoreanHour(hour)}</span>
                 `;
 
-                // 메모 내용 영역
                 const contentCol = document.createElement('div');
                 contentCol.className = 'flex-1 min-w-0 flex items-start justify-between gap-2 pt-0.5';
-                
+
                 if (hasMemo) {
                     contentCol.innerHTML = `
                         <p class="text-sm text-paper-ink font-serif whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(slotText)}</p>
@@ -709,16 +722,7 @@
             }
         }
 
-        function escapeHtml(str) {
-            return str
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        // ===== 페이지 넘김 애니메이션 =====
+        // ===== 3D 페이지 넘김 =====
         function turnPage(direction, targetDate = null) {
             if (isAnimating) return;
             isAnimating = true;
@@ -726,11 +730,9 @@
             const exitClass = direction === 'next' ? 'page-exit-next' : 'page-exit-prev';
             const enterClass = direction === 'next' ? 'page-enter-next' : 'page-enter-prev';
 
-            // 1. 현재 페이지 사라짐
             diaryPageEl.classList.add(exitClass);
 
             setTimeout(() => {
-                // 2. 날짜 변경 및 렌더링
                 if (targetDate) {
                     currentDate = new Date(targetDate);
                 } else {
@@ -738,15 +740,12 @@
                 }
                 renderPage();
 
-                // 3. 새 페이지 대기 위치로 순간 이동
                 diaryPageEl.style.transition = 'none';
                 diaryPageEl.classList.remove(exitClass);
                 diaryPageEl.classList.add(enterClass);
 
-                // 강제 리플로우
                 void diaryPageEl.offsetWidth;
 
-                // 4. 부드럽게 원위치로 펼쳐짐
                 diaryPageEl.style.transition = '';
                 diaryPageEl.classList.remove(enterClass);
 
@@ -756,12 +755,11 @@
             }, 260);
         }
 
-        // ===== 이벤트 리스너 =====
+        // ===== 기본 버튼 이벤트 =====
         document.getElementById('prevDayBtn').addEventListener('click', () => turnPage('prev'));
         document.getElementById('nextDayBtn').addEventListener('click', () => turnPage('next'));
         document.getElementById('cornerCurlBtn').addEventListener('click', () => turnPage('next'));
 
-        // 메모장 / 일정표 전환 버튼
         notepadToggleBtnEl.addEventListener('click', () => {
             isNotepadMode = !isNotepadMode;
             applyModeUI();
@@ -773,14 +771,12 @@
             }
         });
 
-        // 점선 줄칸 영역 어디를 터치해도 입력창에 포커스
         notepadContainerEl.addEventListener('click', (e) => {
             if (e.target !== freeNotepadTextareaEl) {
                 freeNotepadTextareaEl.focus();
             }
         });
 
-        // 자유 메모장 자동 저장 및 높이 자동 조절
         freeNotepadTextareaEl.addEventListener('input', (e) => {
             const key = formatDateKey(currentDate);
             getDayData(key).notepad = e.target.value;
@@ -804,7 +800,7 @@
             }
         });
 
-        // ===== 터치 스와이프 및 마우스 드래그로 페이지 넘기기 =====
+        // ===== 스와이프 페이지 넘김 =====
         let touchStartX = 0;
         let touchStartY = 0;
 
@@ -816,7 +812,6 @@
         diaryPageEl.addEventListener('touchend', (e) => {
             const diffX = e.changedTouches[0].screenX - touchStartX;
             const diffY = e.changedTouches[0].screenY - touchStartY;
-            // 수평 스와이프가 수직 스크롤보다 확실히 클 때만 페이지 넘김
             if (Math.abs(diffX) > 65 && Math.abs(diffX) > Math.abs(diffY) * 1.5) {
                 if (diffX < 0) turnPage('next');
                 else turnPage('prev');
@@ -846,12 +841,12 @@
                 deleteMemoBtnEl.classList.add('hidden');
             }
 
-            memoModalEl.classList.remove('hidden');
+            memoModalEl.classList.remove('modal-hidden');
             setTimeout(() => memoTextareaEl.focus(), 100);
         }
 
         function closeMemoModal() {
-            memoModalEl.classList.add('hidden');
+            memoModalEl.classList.add('modal-hidden');
             activeEditHour = null;
         }
 
@@ -903,7 +898,6 @@
             const todayKey = formatDateKey(new Date());
             const selectedKey = formatDateKey(currentDate);
 
-            // 앞쪽 빈 칸
             for (let i = 0; i < firstDay; i++) {
                 calGridEl.appendChild(document.createElement('div'));
             }
@@ -913,15 +907,15 @@
                 const cellKey = formatDateKey(cellDate);
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                
+
                 const isSelected = cellKey === selectedKey;
                 const isToday = cellKey === todayKey;
                 const recorded = hasRecord(cellKey);
 
                 btn.className = `relative h-9 rounded-xl flex flex-col items-center justify-center transition ${
-                    isSelected 
-                        ? 'bg-paper-accent text-white font-bold shadow-sm' 
-                        : isToday 
+                    isSelected
+                        ? 'bg-paper-accent text-white font-bold shadow-sm'
+                        : isToday
                             ? 'bg-paper-accentLight text-paper-accent font-bold'
                             : 'hover:bg-paper-bg text-paper-ink'
                 }`;
@@ -932,7 +926,7 @@
                 `;
 
                 btn.onclick = () => {
-                    calendarPopupEl.classList.add('hidden');
+                    calendarPopupEl.classList.add('modal-hidden');
                     if (cellKey !== selectedKey) {
                         const dir = cellDate >= currentDate ? 'next' : 'prev';
                         turnPage(dir, cellDate);
@@ -946,11 +940,11 @@
         document.getElementById('calendarToggleBtn').addEventListener('click', () => {
             calendarViewDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
             renderCalendar();
-            calendarPopupEl.classList.remove('hidden');
+            calendarPopupEl.classList.remove('modal-hidden');
         });
-        document.getElementById('closeCalendarBtn').addEventListener('click', () => calendarPopupEl.classList.add('hidden'));
+        document.getElementById('closeCalendarBtn').addEventListener('click', () => calendarPopupEl.classList.add('modal-hidden'));
         calendarPopupEl.addEventListener('click', (e) => {
-            if (e.target === calendarPopupEl) calendarPopupEl.classList.add('hidden');
+            if (e.target === calendarPopupEl) calendarPopupEl.classList.add('modal-hidden');
         });
 
         document.getElementById('calPrevMonth').addEventListener('click', () => {
@@ -967,11 +961,9 @@
         const coverYearLabelEl = document.getElementById('coverYearLabel');
         const closeCoverBtnEl = document.getElementById('closeCoverBtn');
 
-        // 현재 연도를 표지에 동적으로 표시
         coverYearLabelEl.textContent = new Date().getFullYear();
 
         function openDiaryCover() {
-            // 표지를 열 때 항상 오늘 날짜로 이동
             currentDate = new Date();
             renderPage();
             diaryCoverEl.classList.add('cover-opened');
@@ -993,13 +985,166 @@
         // 페이지 상단 날짜 옆 빈 공간 터치/클릭 시 앞표지로 돌아가기
         const pageHeaderAreaEl = document.getElementById('pageHeaderArea');
         pageHeaderAreaEl.addEventListener('click', (e) => {
-            // 입력창, 메모장 토글 버튼, 날짜 텍스트 등 내부 요소를 눌렀을 때는 닫지 않음
             const interactiveTarget = e.target.closest('button, input, #pageDayNum, #pageYearMonth, #pageWeekday, #notepadToggleBtn');
             if (interactiveTarget) return;
             closeDiaryCover();
         });
 
-        // 초기 실행 (내부 페이지는 미리 오늘 날짜로 렌더링해 두고, 앞표지가 위에 덮여 있음)
+        // ===== 백업(내보내기) 및 복원(가져오기) =====
+        const backupBtnEl = document.getElementById('backupBtn');
+        const restoreBtnEl = document.getElementById('restoreBtn');
+        const restoreFileInputEl = document.getElementById('restoreFileInput');
+        const backupModalEl = document.getElementById('backupModal');
+        const backupModalTitleEl = document.getElementById('backupModalTitle');
+        const backupModalDescEl = document.getElementById('backupModalDesc');
+        const backupModalCancelBtnEl = document.getElementById('backupModalCancelBtn');
+        const backupModalConfirmBtnEl = document.getElementById('backupModalConfirmBtn');
+
+        let pendingRestoreData = null;
+
+        function showBackupNotice(title, message) {
+            pendingRestoreData = null;
+            backupModalTitleEl.textContent = title;
+            backupModalDescEl.textContent = message;
+            backupModalCancelBtnEl.classList.add('hidden');
+            backupModalConfirmBtnEl.textContent = '확인';
+            backupModalEl.classList.remove('modal-hidden');
+        }
+
+        function showRestoreConfirm(title, message, parsedData) {
+            pendingRestoreData = parsedData;
+            backupModalTitleEl.textContent = title;
+            backupModalDescEl.textContent = message;
+            backupModalCancelBtnEl.classList.remove('hidden');
+            backupModalCancelBtnEl.textContent = '취소';
+            backupModalConfirmBtnEl.textContent = '덮어쓰고 복원';
+            backupModalEl.classList.remove('modal-hidden');
+        }
+
+        function closeBackupModal() {
+            backupModalEl.classList.add('modal-hidden');
+            pendingRestoreData = null;
+        }
+
+        function exportDiaryBackup() {
+            try {
+                const payload = {
+                    app: 'paper-diary',
+                    version: 1,
+                    exportedAt: new Date().toISOString(),
+                    data: diaryData
+                };
+                const jsonStr = JSON.stringify(payload, null, 2);
+                const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const dateStamp = formatDateKey(new Date());
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `my-diary-backup-${dateStamp}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showBackupNotice('백업 완료', `my-diary-backup-${dateStamp}.json 파일이 다운로드되었습니다. 안전한 폴더나 클라우드에 보관해 주세요.`);
+            } catch (err) {
+                console.error('백업 내보내기 오류:', err);
+                showBackupNotice('백업 실패', '백업 파일을 생성하는 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+            }
+        }
+
+        function normalizeImportedData(rawJson) {
+            if (!rawJson || typeof rawJson !== 'object' || Array.isArray(rawJson)) {
+                return null;
+            }
+            const source = (rawJson.data && typeof rawJson.data === 'object' && !Array.isArray(rawJson.data))
+                ? rawJson.data
+                : rawJson;
+
+            const normalized = {};
+            const dateKeyRegex = /^\d{4}-\d{2}-\d{2}$/;
+
+            for (const [key, value] of Object.entries(source)) {
+                if (!dateKeyRegex.test(key) || !value || typeof value !== 'object' || Array.isArray(value)) {
+                    continue;
+                }
+                const cleanSlots = {};
+                if (value.slots && typeof value.slots === 'object' && !Array.isArray(value.slots)) {
+                    for (const [hourKey, textVal] of Object.entries(value.slots)) {
+                        const hourNum = Number(hourKey);
+                        if (Number.isInteger(hourNum) && hourNum >= START_HOUR && hourNum <= END_HOUR && typeof textVal === 'string' && textVal.trim() !== '') {
+                            cleanSlots[hourNum] = textVal;
+                        }
+                    }
+                }
+                const cleanNotepad = typeof value.notepad === 'string' ? value.notepad : '';
+                if (cleanNotepad.trim() !== '' || Object.keys(cleanSlots).length > 0) {
+                    normalized[key] = {
+                        slots: cleanSlots,
+                        notepad: cleanNotepad
+                    };
+                }
+            }
+            return normalized;
+        }
+
+        backupBtnEl.addEventListener('click', exportDiaryBackup);
+
+        restoreBtnEl.addEventListener('click', () => {
+            restoreFileInputEl.value = '';
+            restoreFileInputEl.click();
+        });
+
+        restoreFileInputEl.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const parsed = JSON.parse(String(ev.target.result || ''));
+                    const cleanData = normalizeImportedData(parsed);
+                    if (!cleanData) {
+                        showBackupNotice('파일 형식 오류', '올바른 다이어리 백업(.json) 파일이 아닙니다.');
+                        return;
+                    }
+                    const dayCount = Object.keys(cleanData).length;
+                    showRestoreConfirm(
+                        '기록 복원 확인',
+                        `선택한 파일에서 ${dayCount}일치의 기록을 찾았습니다. 현재 기기에 저장된 기록을 백업 내용으로 덮어쓸까요?`,
+                        cleanData
+                    );
+                } catch (err) {
+                    console.error('백업 파일 파싱 오류:', err);
+                    showBackupNotice('읽기 실패', '백업 파일을 읽을 수 없습니다. 파일이 손상되지 않았는지 확인해 주세요.');
+                }
+            };
+            reader.onerror = () => {
+                showBackupNotice('읽기 오류', '파일을 불러오는 중 오류가 발생했습니다.');
+            };
+            reader.readAsText(file, 'utf-8');
+        });
+
+        backupModalCancelBtnEl.addEventListener('click', closeBackupModal);
+        backupModalEl.addEventListener('click', (e) => {
+            if (e.target === backupModalEl) closeBackupModal();
+        });
+
+        backupModalConfirmBtnEl.addEventListener('click', () => {
+            if (pendingRestoreData) {
+                diaryData = pendingRestoreData;
+                saveAllData();
+                renderPage();
+                if (!calendarPopupEl.classList.contains('modal-hidden')) {
+                    renderCalendar();
+                }
+                closeBackupModal();
+                showBackupNotice('복원 완료', '백업된 다이어리 기록이 정상적으로 복원되었습니다.');
+            } else {
+                closeBackupModal();
+            }
+        });
+
+        // 초기 실행
         renderPage();
     </script>
 </body>
