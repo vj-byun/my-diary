@@ -318,6 +318,11 @@
                     <svg class="w-3.5 h-3.5 text-paper-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/></svg>
                     <span>검색</span>
                 </button>
+
+                <button id="eventNoteBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-cyan-500/90 hover:bg-cyan-500 text-white text-xs font-medium shadow-sm transition active:scale-95 flex items-center gap-1" title="경조사 노트">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                    <span>경조사</span>
+                </button>
                 
                 <button id="backupBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-paper-card/90 hover:bg-paper-card border border-paper-line/80 text-paper-ink text-xs font-medium shadow-sm transition active:scale-95 flex items-center gap-1" title="기록을 JSON 파일로 백업">
                     <svg class="w-3.5 h-3.5 text-paper-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -538,6 +543,80 @@
 
             <div id="searchResultsList" class="flex-1 overflow-y-auto custom-scroll flex flex-col gap-2 pr-0.5 min-h-[120px]">
                 <p class="text-xs text-paper-muted/70 text-center py-8">검색어를 입력하면 결과가 여기에 표시됩니다.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 경조사 노트 (event note) 모달 (기본 숨김) -->
+    <div id="eventNoteModal" class="modal-hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/35 backdrop-blur-[2px] p-0 sm:p-4">
+        <div class="bg-paper-card w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-paper-line p-4 sm:p-5 flex flex-col max-h-[88vh]">
+            <!-- 헤더 -->
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-full bg-cyan-500 text-white text-[10px] font-bold flex items-center justify-center leading-tight text-center shadow-sm">event<br/>note</span>
+                    <div>
+                        <h3 class="font-serif font-bold text-base text-paper-ink leading-tight">경조사 노트</h3>
+                        <p class="text-[10px] text-paper-muted">축의금 · 조의금 · 행사 기록 관리</p>
+                    </div>
+                </div>
+                <button id="closeEventNoteBtn" type="button" class="p-1.5 rounded-full hover:bg-paper-bg text-paper-muted">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- 합계 요약 -->
+            <div class="grid grid-cols-2 gap-2 mb-3">
+                <div class="rounded-xl bg-rose-50 border border-rose-100 px-3 py-2">
+                    <span class="text-[10px] text-rose-500 font-medium block">보낸 금액 (지출)</span>
+                    <strong id="eventSentTotal" class="text-sm font-bold text-rose-600">0원</strong>
+                </div>
+                <div class="rounded-xl bg-sky-50 border border-sky-100 px-3 py-2">
+                    <span class="text-[10px] text-sky-600 font-medium block">받은 금액 (수입)</span>
+                    <strong id="eventRecvTotal" class="text-sm font-bold text-sky-700">0원</strong>
+                </div>
+            </div>
+
+            <!-- 입력 폼 -->
+            <form id="eventNoteForm" class="bg-paper-bg/70 border border-paper-line rounded-xl p-3 mb-3 flex flex-col gap-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <input id="evDate" type="date" required class="rounded-lg bg-white border border-paper-line px-2.5 py-1.5 text-xs text-paper-ink outline-none focus:border-cyan-500" />
+                    <select id="evType" class="rounded-lg bg-white border border-paper-line px-2.5 py-1.5 text-xs text-paper-ink outline-none focus:border-cyan-500">
+                        <option value="sent">보냄 (지출)</option>
+                        <option value="recv">받음 (수입)</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <input id="evName" type="text" required placeholder="이름 (예: 김철수)" class="rounded-lg bg-white border border-paper-line px-2.5 py-1.5 text-xs text-paper-ink outline-none focus:border-cyan-500" />
+                    <select id="evCategory" class="rounded-lg bg-white border border-paper-line px-2 py-1.5 text-xs text-paper-ink outline-none focus:border-cyan-500">
+                        <option value="결혼">결혼</option>
+                        <option value="장례">장례</option>
+                        <option value="돌/생일">돌/생일</option>
+                        <option value="집들이">집들이</option>
+                        <option value="기타">기타</option>
+                    </select>
+                    <input id="evAmount" type="number" min="0" step="1000" required placeholder="금액(원)" class="rounded-lg bg-white border border-paper-line px-2.5 py-1.5 text-xs text-paper-ink outline-none focus:border-cyan-500" />
+                </div>
+                <div class="flex gap-2">
+                    <input id="evMemo" type="text" placeholder="메모 (관계, 장소 등 선택)" class="flex-1 rounded-lg bg-white border border-paper-line px-2.5 py-1.5 text-xs text-paper-ink outline-none focus:border-cyan-500" />
+                    <button type="submit" class="px-4 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-600 text-white text-xs font-bold shadow-sm transition active:scale-95 shrink-0">
+                        저장
+                    </button>
+                </div>
+            </form>
+
+            <!-- 목록 필터/검색 -->
+            <div class="flex items-center gap-1.5 mb-2">
+                <input id="evSearchInput" type="text" placeholder="이름·행사·메모 검색..." class="flex-1 rounded-lg bg-paper-bg/60 border border-paper-line px-2.5 py-1.5 text-xs text-paper-ink outline-none focus:border-cyan-500" />
+                <select id="evFilterType" class="rounded-lg bg-paper-bg/60 border border-paper-line px-2 py-1.5 text-xs text-paper-ink outline-none">
+                    <option value="all">전체</option>
+                    <option value="sent">보냄</option>
+                    <option value="recv">받음</option>
+                </select>
+            </div>
+
+            <!-- 내역 리스트 -->
+            <div id="eventNoteList" class="flex-1 overflow-y-auto custom-scroll flex flex-col gap-1.5 pr-0.5 min-h-[120px]">
+                <p class="text-xs text-paper-muted/70 text-center py-6">등록된 경조사 내역이 없습니다.</p>
             </div>
         </div>
     </div>
@@ -1306,6 +1385,137 @@
             performSearch();
             searchInputEl.focus();
         });
+
+        // ===== 경조사 노트 (event note) 기능 =====
+        const EVENT_STORAGE_KEY = 'paper_diary_events_v1';
+        const eventNoteBtnEl = document.getElementById('eventNoteBtn');
+        const eventNoteModalEl = document.getElementById('eventNoteModal');
+        const closeEventNoteBtnEl = document.getElementById('closeEventNoteBtn');
+        const eventNoteFormEl = document.getElementById('eventNoteForm');
+        const evDateEl = document.getElementById('evDate');
+        const evTypeEl = document.getElementById('evType');
+        const evNameEl = document.getElementById('evName');
+        const evCategoryEl = document.getElementById('evCategory');
+        const evAmountEl = document.getElementById('evAmount');
+        const evMemoEl = document.getElementById('evMemo');
+        const evSearchInputEl = document.getElementById('evSearchInput');
+        const evFilterTypeEl = document.getElementById('evFilterType');
+        const eventNoteListEl = document.getElementById('eventNoteList');
+        const eventSentTotalEl = document.getElementById('eventSentTotal');
+        const eventRecvTotalEl = document.getElementById('eventRecvTotal');
+
+        function loadEventNotes() {
+            try {
+                const raw = localStorage.getItem(EVENT_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        let eventNotes = loadEventNotes();
+
+        function saveEventNotes() {
+            try {
+                localStorage.setItem(EVENT_STORAGE_KEY, JSON.stringify(eventNotes));
+            } catch (e) {
+                console.error('경조사 저장 오류:', e);
+            }
+        }
+
+        function renderEventNotes() {
+            const q = evSearchInputEl.value.trim().toLowerCase();
+            const filterType = evFilterTypeEl.value;
+
+            let sentSum = 0;
+            let recvSum = 0;
+            for (const item of eventNotes) {
+                if (item.type === 'sent') sentSum += Number(item.amount) || 0;
+                else recvSum += Number(item.amount) || 0;
+            }
+            eventSentTotalEl.textContent = `${sentSum.toLocaleString()}원`;
+            eventRecvTotalEl.textContent = `${recvSum.toLocaleString()}원`;
+
+            const filtered = eventNotes
+                .filter((item) => {
+                    if (filterType !== 'all' && item.type !== filterType) return false;
+                    if (!q) return true;
+                    const text = `${item.name} ${item.category} ${item.memo || ''} ${item.date}`.toLowerCase();
+                    return text.includes(q);
+                })
+                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            if (filtered.length === 0) {
+                eventNoteListEl.innerHTML = '<p class="text-xs text-paper-muted/70 text-center py-6">조건에 맞는 경조사 내역이 없습니다.</p>';
+                return;
+            }
+
+            eventNoteListEl.innerHTML = '';
+            for (const item of filtered) {
+                const isSent = item.type === 'sent';
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-paper-line/80 shadow-xs';
+                row.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isSent ? 'bg-rose-100 text-rose-600' : 'bg-sky-100 text-sky-700'}">${isSent ? '보냄' : '받음'}</span>
+                            <span class="font-bold text-xs text-paper-ink truncate">${escapeHtml(item.name)}</span>
+                            <span class="text-[10px] text-paper-muted">· ${escapeHtml(item.category)}</span>
+                        </div>
+                        <div class="text-[10px] text-paper-muted truncate">${escapeHtml(item.date)}${item.memo ? ' · ' + escapeHtml(item.memo) : ''}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-xs font-bold ${isSent ? 'text-rose-600' : 'text-sky-700'}">${Number(item.amount).toLocaleString()}원</span>
+                        <button type="button" data-del-id="${item.id}" class="text-[11px] text-paper-muted/70 hover:text-rose-500 px-1 py-0.5" title="삭제">✕</button>
+                    </div>
+                `;
+                row.querySelector('[data-del-id]').addEventListener('click', () => {
+                    eventNotes = eventNotes.filter((e) => e.id !== item.id);
+                    saveEventNotes();
+                    renderEventNotes();
+                });
+                eventNoteListEl.appendChild(row);
+            }
+        }
+
+        function openEventNoteModal() {
+            evDateEl.value = formatDateKey(currentDate);
+            eventNoteModalEl.classList.remove('modal-hidden');
+            renderEventNotes();
+        }
+
+        function closeEventNoteModal() {
+            eventNoteModalEl.classList.add('modal-hidden');
+        }
+
+        eventNoteBtnEl.addEventListener('click', openEventNoteModal);
+        closeEventNoteBtnEl.addEventListener('click', closeEventNoteModal);
+        eventNoteModalEl.addEventListener('click', (e) => {
+            if (e.target === eventNoteModalEl) closeEventNoteModal();
+        });
+
+        eventNoteFormEl.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newItem = {
+                id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                date: evDateEl.value || formatDateKey(new Date()),
+                type: evTypeEl.value,
+                name: evNameEl.value.trim(),
+                category: evCategoryEl.value,
+                amount: parseInt(evAmountEl.value, 10) || 0,
+                memo: evMemoEl.value.trim()
+            };
+            if (!newItem.name) return;
+            eventNotes.unshift(newItem);
+            saveEventNotes();
+            evNameEl.value = '';
+            evAmountEl.value = '';
+            evMemoEl.value = '';
+            renderEventNotes();
+        });
+
+        evSearchInputEl.addEventListener('input', renderEventNotes);
+        evFilterTypeEl.addEventListener('change', renderEventNotes);
     </script>
 </body>
 </html>
