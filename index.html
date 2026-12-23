@@ -1146,9 +1146,10 @@
             try {
                 const payload = {
                     app: 'paper-diary',
-                    version: 1,
+                    version: 2,
                     exportedAt: new Date().toISOString(),
-                    data: diaryData
+                    data: diaryData,
+                    events: eventNotes
                 };
                 const jsonStr = JSON.stringify(payload, null, 2);
                 const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
@@ -1161,7 +1162,7 @@
                 a.click();
                 document.body.removeChild(a);
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
-                showBackupNotice('백업 완료', `my-diary-backup-${dateStamp}.json 파일이 다운로드되었습니다. 안전한 폴더나 클라우드에 보관해 주세요.`);
+                showBackupNotice('백업 완료', `my-diary-backup-${dateStamp}.json 파일이 다운로드되었습니다. (다이어리 + 경조사 내역 ${eventNotes.length}건 포함)`);
             } catch (err) {
                 console.error('백업 내보내기 오류:', err);
                 showBackupNotice('백업 실패', '백업 파일을 생성하는 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.');
@@ -1203,6 +1204,28 @@
             return normalized;
         }
 
+        function normalizeImportedEvents(rawJson) {
+            if (!rawJson || typeof rawJson !== 'object' || Array.isArray(rawJson)) {
+                return null;
+            }
+            if (!Array.isArray(rawJson.events)) {
+                return null;
+            }
+            return rawJson.events
+                .filter((item) => item && typeof item === 'object' && item.name)
+                .map((item) => ({
+                    id: item.id || (Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                    date: typeof item.date === 'string' ? item.date : formatDateKey(new Date()),
+                    type: item.type === 'recv' ? 'recv' : 'sent',
+                    name: String(item.name).trim(),
+                    category: typeof item.category === 'string' ? item.category : '기타',
+                    amount: Number(item.amount) || 0,
+                    memo: typeof item.memo === 'string' ? item.memo.trim() : ''
+                }));
+        }
+
+        let pendingRestoreEvents = null;
+
         backupBtnEl.addEventListener('click', exportDiaryBackup);
 
         restoreBtnEl.addEventListener('click', () => {
@@ -1223,10 +1246,13 @@
                         showBackupNotice('파일 형식 오류', '올바른 다이어리 백업(.json) 파일이 아닙니다.');
                         return;
                     }
+                    const cleanEvents = normalizeImportedEvents(parsed);
+                    pendingRestoreEvents = cleanEvents;
                     const dayCount = Object.keys(cleanData).length;
+                    const evMsg = cleanEvents ? ` · 경조사 ${cleanEvents.length}건` : '';
                     showRestoreConfirm(
                         '기록 복원 확인',
-                        `선택한 파일에서 ${dayCount}일치의 기록을 찾았습니다. 현재 기기에 저장된 기록을 백업 내용으로 덮어쓸까요?`,
+                        `선택한 파일에서 ${dayCount}일치의 기록${evMsg}을 찾았습니다. 현재 기기에 저장된 내용을 백업 내용으로 덮어쓸까요?`,
                         cleanData
                     );
                 } catch (err) {
@@ -1250,11 +1276,17 @@
                 diaryData = pendingRestoreData;
                 saveAllData();
                 renderPage();
+                if (pendingRestoreEvents !== null) {
+                    eventNotes = pendingRestoreEvents;
+                    saveEventNotes();
+                    renderEventNotes();
+                    pendingRestoreEvents = null;
+                }
                 if (!calendarPopupEl.classList.contains('modal-hidden')) {
                     renderCalendar();
                 }
                 closeBackupModal();
-                showBackupNotice('복원 완료', '백업된 다이어리 기록이 정상적으로 복원되었습니다.');
+                showBackupNotice('복원 완료', '백업된 다이어리 및 경조사 기록이 정상적으로 복원되었습니다.');
             } else {
                 closeBackupModal();
             }
