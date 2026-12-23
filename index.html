@@ -310,9 +310,14 @@
                 </button>
             </div>
 
-            <!-- 우측: 저장상태, 백업, 복원, 표지, 오늘로 이동 -->
+            <!-- 우측: 검색, 저장상태, 백업, 복원, 표지, 오늘로 이동 -->
             <div class="flex items-center gap-1.5 flex-wrap justify-end">
                 <span id="saveStatus" class="text-[11px] text-paper-muted opacity-0 transition-opacity duration-300 hidden md:inline mr-0.5">저장됨</span>
+
+                <button id="searchBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-paper-card/90 hover:bg-paper-card border border-paper-line/80 text-paper-ink text-xs font-medium shadow-sm transition active:scale-95 flex items-center gap-1" title="기록 검색">
+                    <svg class="w-3.5 h-3.5 text-paper-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/></svg>
+                    <span>검색</span>
+                </button>
                 
                 <button id="backupBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-paper-card/90 hover:bg-paper-card border border-paper-line/80 text-paper-ink text-xs font-medium shadow-sm transition active:scale-95 flex items-center gap-1" title="기록을 JSON 파일로 백업">
                     <svg class="w-3.5 h-3.5 text-paper-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -504,6 +509,35 @@
             <div class="flex items-center justify-end gap-2">
                 <button id="backupModalCancelBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium text-paper-muted hover:bg-paper-bg transition">취소</button>
                 <button id="backupModalConfirmBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-paper-accent text-white hover:bg-paper-accentDark shadow-sm transition active:scale-95">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 기록 검색 모달 (기본 숨김) -->
+    <div id="searchModal" class="modal-hidden fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/30 backdrop-blur-[2px] p-3 sm:p-4 pt-12 sm:pt-4">
+        <div class="bg-paper-card w-full max-w-md rounded-2xl shadow-2xl border border-paper-line p-4 sm:p-5 flex flex-col max-h-[80vh]">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-serif font-bold text-base text-paper-ink flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-paper-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/></svg>
+                    다이어리 기록 검색
+                </h3>
+                <button id="closeSearchBtn" type="button" class="p-1.5 rounded-full hover:bg-paper-bg text-paper-muted">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="relative mb-3">
+                <input id="searchInput" type="text" placeholder="검색할 단어를 입력하세요 (예: 병원, 회의, 메모)"
+                    class="w-full rounded-xl bg-paper-bg/70 border border-paper-line focus:border-paper-accent focus:bg-white outline-none pl-3.5 pr-9 py-2.5 text-sm text-paper-ink transition" />
+                <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-paper-muted hover:text-paper-ink p-1" title="지우기">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div id="searchCountText" class="text-[11px] text-paper-muted mb-2 px-0.5">일정표와 메모장의 모든 기록을 검색합니다.</div>
+
+            <div id="searchResultsList" class="flex-1 overflow-y-auto custom-scroll flex flex-col gap-2 pr-0.5 min-h-[120px]">
+                <p class="text-xs text-paper-muted/70 text-center py-8">검색어를 입력하면 결과가 여기에 표시됩니다.</p>
             </div>
         </div>
     </div>
@@ -1146,6 +1180,132 @@
 
         // 초기 실행
         renderPage();
+
+        // ===== 기록 검색 기능 =====
+        const searchBtnEl = document.getElementById('searchBtn');
+        const searchModalEl = document.getElementById('searchModal');
+        const closeSearchBtnEl = document.getElementById('closeSearchBtn');
+        const searchInputEl = document.getElementById('searchInput');
+        const clearSearchBtnEl = document.getElementById('clearSearchBtn');
+        const searchCountTextEl = document.getElementById('searchCountText');
+        const searchResultsListEl = document.getElementById('searchResultsList');
+
+        function highlightKeyword(text, keyword) {
+            const safeText = escapeHtml(text);
+            if (!keyword) return safeText;
+            const escapedKw = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(`(${escapedKw})`, 'gi');
+            return safeText.replace(regex, '<mark class="bg-paper-accentLight text-paper-ink font-semibold rounded px-0.5">$1</mark>');
+        }
+
+        function performSearch() {
+            const query = searchInputEl.value.trim();
+            clearSearchBtnEl.classList.toggle('hidden', query.length === 0);
+
+            if (!query) {
+                searchCountTextEl.textContent = '일정표와 메모장의 모든 기록을 검색합니다.';
+                searchResultsListEl.innerHTML = '<p class="text-xs text-paper-muted/70 text-center py-8">검색어를 입력하면 결과가 여기에 표시됩니다.</p>';
+                return;
+            }
+
+            const qLower = query.toLowerCase();
+            const matches = [];
+            const sortedKeys = Object.keys(diaryData).sort((a, b) => b.localeCompare(a));
+
+            for (const dateKey of sortedKeys) {
+                const day = diaryData[dateKey];
+                if (!day) continue;
+
+                // 1) 시간대별 일정표 검색
+                if (day.slots && typeof day.slots === 'object') {
+                    const hours = Object.keys(day.slots).map(Number).sort((a, b) => a - b);
+                    for (const h of hours) {
+                        const text = String(day.slots[h] || '');
+                        if (text.toLowerCase().includes(qLower)) {
+                            matches.push({
+                                dateKey,
+                                type: 'slot',
+                                label: `${formatHourLabel(h)} 일정`,
+                                text
+                            });
+                        }
+                    }
+                }
+
+                // 2) 자유 메모장 검색
+                if (typeof day.notepad === 'string' && day.notepad.toLowerCase().includes(qLower)) {
+                    matches.push({
+                        dateKey,
+                        type: 'notepad',
+                        label: '메모장',
+                        text: day.notepad
+                    });
+                }
+            }
+
+            searchCountTextEl.textContent = `검색 결과 ${matches.length}건`;
+
+            if (matches.length === 0) {
+                searchResultsListEl.innerHTML = `<p class="text-xs text-paper-muted/70 text-center py-8">'${escapeHtml(query)}'에 대한 기록이 없습니다.</p>`;
+                return;
+            }
+
+            searchResultsListEl.innerHTML = '';
+            for (const item of matches) {
+                const [y, m, d] = item.dateKey.split('-').map(Number);
+                const targetDate = new Date(y, m - 1, d);
+                const dateLabel = `${y}.${String(m).padStart(2, '0')}.${String(d).padStart(2, '0')} (${WEEKDAYS[targetDate.getDay()].slice(0, 1)})`;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left p-3 rounded-xl bg-paper-bg/60 hover:bg-paper-highlight/70 border border-paper-line/80 transition active:scale-[0.99]';
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="font-serif font-bold text-xs text-paper-ink">${dateLabel}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${item.type === 'notepad' ? 'bg-paper-accent text-white' : 'bg-paper-accentLight text-paper-accent'}">${item.label}</span>
+                    </div>
+                    <p class="text-xs text-paper-muted line-clamp-2 leading-relaxed font-serif">${highlightKeyword(item.text, query)}</p>
+                `;
+
+                btn.onclick = () => {
+                    closeSearchModal();
+                    if (diaryCoverEl && !diaryCoverEl.classList.contains('cover-opened')) {
+                        diaryCoverEl.classList.add('cover-opened');
+                    }
+                    isNotepadMode = (item.type === 'notepad');
+                    const dir = targetDate >= currentDate ? 'next' : 'prev';
+                    if (formatDateKey(targetDate) === formatDateKey(currentDate)) {
+                        renderPage();
+                    } else {
+                        turnPage(dir, targetDate);
+                    }
+                };
+
+                searchResultsListEl.appendChild(btn);
+            }
+        }
+
+        function openSearchModal() {
+            searchModalEl.classList.remove('modal-hidden');
+            setTimeout(() => searchInputEl.focus(), 80);
+            performSearch();
+        }
+
+        function closeSearchModal() {
+            searchModalEl.classList.add('modal-hidden');
+        }
+
+        searchBtnEl.addEventListener('click', openSearchModal);
+        closeSearchBtnEl.addEventListener('click', closeSearchModal);
+        searchModalEl.addEventListener('click', (e) => {
+            if (e.target === searchModalEl) closeSearchModal();
+        });
+        searchInputEl.addEventListener('input', performSearch);
+        clearSearchBtnEl.addEventListener('click', () => {
+            searchInputEl.value = '';
+            performSearch();
+            searchInputEl.focus();
+        });
     </script>
 </body>
 </html>
