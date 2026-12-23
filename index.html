@@ -598,7 +598,10 @@
                 </div>
                 <div class="flex gap-2">
                     <input id="evMemo" type="text" placeholder="메모 (관계, 장소 등 선택)" class="flex-1 rounded-lg bg-white border border-paper-line px-2.5 py-1.5 text-xs text-paper-ink outline-none focus:border-cyan-500" />
-                    <button type="submit" class="px-4 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-600 text-white text-xs font-bold shadow-sm transition active:scale-95 shrink-0">
+                    <button id="evCancelEditBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-paper-card border border-paper-line hover:bg-paper-bg text-paper-muted text-xs font-medium transition shrink-0">
+                        취소
+                    </button>
+                    <button id="evSubmitBtn" type="submit" class="px-4 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-600 text-white text-xs font-bold shadow-sm transition active:scale-95 shrink-0">
                         저장
                     </button>
                 </div>
@@ -1398,65 +1401,100 @@
         const evCategoryEl = document.getElementById('evCategory');
         const evAmountEl = document.getElementById('evAmount');
         const evMemoEl = document.getElementById('evMemo');
+        const evSubmitBtnEl = document.getElementById('evSubmitBtn');
+        const evCancelEditBtnEl = document.getElementById('evCancelEditBtn');
         const evSearchInputEl = document.getElementById('evSearchInput');
         const evFilterTypeEl = document.getElementById('evFilterType');
         const eventNoteListEl = document.getElementById('eventNoteList');
         const eventSentTotalEl = document.getElementById('eventSentTotal');
         const eventRecvTotalEl = document.getElementById('eventRecvTotal');
 
+        let eventNotes = [];
+        let editingEventId = null;
+
         function loadEventNotes() {
             try {
                 const raw = localStorage.getItem(EVENT_STORAGE_KEY);
-                return raw ? JSON.parse(raw) : [];
+                const parsed = raw ? JSON.parse(raw) : [];
+                eventNotes = Array.isArray(parsed) ? parsed : [];
             } catch (e) {
-                return [];
+                console.error('경조사 데이터 불러오기 오류:', e);
+                eventNotes = [];
             }
         }
-
-        let eventNotes = loadEventNotes();
 
         function saveEventNotes() {
             try {
                 localStorage.setItem(EVENT_STORAGE_KEY, JSON.stringify(eventNotes));
             } catch (e) {
-                console.error('경조사 저장 오류:', e);
+                console.error('경조사 데이터 저장 오류:', e);
             }
         }
 
+        loadEventNotes();
+
+        function resetEventForm() {
+            editingEventId = null;
+            evDateEl.value = formatDateKey(currentDate);
+            evTypeEl.value = 'sent';
+            evNameEl.value = '';
+            evCategoryEl.value = '결혼';
+            evAmountEl.value = '';
+            evMemoEl.value = '';
+            evSubmitBtnEl.textContent = '저장';
+            evCancelEditBtnEl.classList.add('hidden');
+        }
+
+        function startEditEvent(item) {
+            editingEventId = item.id;
+            evDateEl.value = item.date || formatDateKey(new Date());
+            evTypeEl.value = item.type || 'sent';
+            evNameEl.value = item.name || '';
+            evCategoryEl.value = item.category || '기타';
+            evAmountEl.value = item.amount ?? '';
+            evMemoEl.value = item.memo || '';
+            evSubmitBtnEl.textContent = '수정';
+            evCancelEditBtnEl.classList.remove('hidden');
+            evNameEl.focus();
+            evNameEl.select();
+            renderEventNotes();
+        }
+
         function renderEventNotes() {
-            const q = evSearchInputEl.value.trim().toLowerCase();
-            const filterType = evFilterTypeEl.value;
-
-            let sentSum = 0;
-            let recvSum = 0;
+            let sentTotal = 0;
+            let recvTotal = 0;
             for (const item of eventNotes) {
-                if (item.type === 'sent') sentSum += Number(item.amount) || 0;
-                else recvSum += Number(item.amount) || 0;
+                const amt = Number(item.amount) || 0;
+                if (item.type === 'sent') sentTotal += amt;
+                else recvTotal += amt;
             }
-            eventSentTotalEl.textContent = `${sentSum.toLocaleString()}원`;
-            eventRecvTotalEl.textContent = `${recvSum.toLocaleString()}원`;
+            eventSentTotalEl.textContent = `${sentTotal.toLocaleString()}원`;
+            eventRecvTotalEl.textContent = `${recvTotal.toLocaleString()}원`;
 
-            const filtered = eventNotes
-                .filter((item) => {
-                    if (filterType !== 'all' && item.type !== filterType) return false;
-                    if (!q) return true;
-                    const text = `${item.name} ${item.category} ${item.memo || ''} ${item.date}`.toLowerCase();
-                    return text.includes(q);
-                })
-                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            const query = evSearchInputEl.value.trim().toLowerCase();
+            const filterType = evFilterTypeEl.value;
+            const filtered = eventNotes.filter((item) => {
+                if (filterType !== 'all' && item.type !== filterType) return false;
+                if (!query) return true;
+                const hay = `${item.name || ''} ${item.category || ''} ${item.memo || ''} ${item.date || ''}`.toLowerCase();
+                return hay.includes(query);
+            });
 
+            eventNoteListEl.innerHTML = '';
             if (filtered.length === 0) {
-                eventNoteListEl.innerHTML = '<p class="text-xs text-paper-muted/70 text-center py-6">조건에 맞는 경조사 내역이 없습니다.</p>';
+                eventNoteListEl.innerHTML = '<p class="text-xs text-paper-muted/70 text-center py-6">등록된 경조사 내역이 없습니다.</p>';
                 return;
             }
 
-            eventNoteListEl.innerHTML = '';
             for (const item of filtered) {
                 const isSent = item.type === 'sent';
+                const isEditing = editingEventId === item.id;
                 const row = document.createElement('div');
-                row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-paper-line/80 shadow-xs';
+                row.className = `flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ${
+                    isEditing ? 'bg-cyan-50 border-cyan-400 ring-1 ring-cyan-300' : 'bg-white border-paper-line/80 shadow-xs'
+                }`;
                 row.innerHTML = `
-                    <div class="min-w-0 flex-1">
+                    <div data-edit-area class="min-w-0 flex-1 cursor-pointer active:opacity-75" title="터치하여 수정">
                         <div class="flex items-center gap-1.5 mb-0.5">
                             <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isSent ? 'bg-rose-100 text-rose-600' : 'bg-sky-100 text-sky-700'}">${isSent ? '보냄' : '받음'}</span>
                             <span class="font-bold text-xs text-paper-ink truncate">${escapeHtml(item.name)}</span>
@@ -1465,11 +1503,17 @@
                         <div class="text-[10px] text-paper-muted truncate">${escapeHtml(item.date)}${item.memo ? ' · ' + escapeHtml(item.memo) : ''}</div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
-                        <span class="text-xs font-bold ${isSent ? 'text-rose-600' : 'text-sky-700'}">${Number(item.amount).toLocaleString()}원</span>
+                        <span data-edit-area class="text-xs font-bold cursor-pointer ${isSent ? 'text-rose-600' : 'text-sky-700'}">${Number(item.amount).toLocaleString()}원</span>
                         <button type="button" data-del-id="${item.id}" class="text-[11px] text-paper-muted/70 hover:text-rose-500 px-1 py-0.5" title="삭제">✕</button>
                     </div>
                 `;
+                row.querySelectorAll('[data-edit-area]').forEach((el) => {
+                    el.addEventListener('click', () => startEditEvent(item));
+                });
                 row.querySelector('[data-del-id]').addEventListener('click', () => {
+                    if (editingEventId === item.id) {
+                        resetEventForm();
+                    }
                     eventNotes = eventNotes.filter((e) => e.id !== item.id);
                     saveEventNotes();
                     renderEventNotes();
@@ -1479,7 +1523,7 @@
         }
 
         function openEventNoteModal() {
-            evDateEl.value = formatDateKey(currentDate);
+            resetEventForm();
             eventNoteModalEl.classList.remove('modal-hidden');
             renderEventNotes();
         }
@@ -1490,14 +1534,17 @@
 
         eventNoteBtnEl.addEventListener('click', openEventNoteModal);
         closeEventNoteBtnEl.addEventListener('click', closeEventNoteModal);
+        evCancelEditBtnEl.addEventListener('click', () => {
+            resetEventForm();
+            renderEventNotes();
+        });
         eventNoteModalEl.addEventListener('click', (e) => {
             if (e.target === eventNoteModalEl) closeEventNoteModal();
         });
 
         eventNoteFormEl.addEventListener('submit', (e) => {
             e.preventDefault();
-            const newItem = {
-                id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            const payload = {
                 date: evDateEl.value || formatDateKey(new Date()),
                 type: evTypeEl.value,
                 name: evNameEl.value.trim(),
@@ -1505,12 +1552,22 @@
                 amount: parseInt(evAmountEl.value, 10) || 0,
                 memo: evMemoEl.value.trim()
             };
-            if (!newItem.name) return;
-            eventNotes.unshift(newItem);
+            if (!payload.name) return;
+
+            if (editingEventId) {
+                const idx = eventNotes.findIndex((item) => item.id === editingEventId);
+                if (idx !== -1) {
+                    eventNotes[idx] = { ...eventNotes[idx], ...payload };
+                }
+            } else {
+                eventNotes.unshift({
+                    id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                    ...payload
+                });
+            }
+
             saveEventNotes();
-            evNameEl.value = '';
-            evAmountEl.value = '';
-            evMemoEl.value = '';
+            resetEventForm();
             renderEventNotes();
         });
 
