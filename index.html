@@ -1471,14 +1471,14 @@
             eventSentTotalEl.textContent = `${sentTotal.toLocaleString()}원`;
             eventRecvTotalEl.textContent = `${recvTotal.toLocaleString()}원`;
 
-            const query = evSearchInputEl.value.trim().toLowerCase();
-            const filterType = evFilterTypeEl.value;
-            const filtered = eventNotes.filter((item) => {
-                if (filterType !== 'all' && item.type !== filterType) return false;
-                if (!query) return true;
-                const hay = `${item.name || ''} ${item.category || ''} ${item.memo || ''} ${item.date || ''}`.toLowerCase();
-                return hay.includes(query);
-            });
+            const filtered = eventNotes
+                .filter((item) => {
+                    if (filterType !== 'all' && item.type !== filterType) return false;
+                    if (!query) return true;
+                    const hay = `${item.name || ''} ${item.category || ''} ${item.memo || ''} ${item.date || ''}`.toLowerCase();
+                    return hay.includes(query);
+                })
+                .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
             eventNoteListEl.innerHTML = '';
             if (filtered.length === 0) {
