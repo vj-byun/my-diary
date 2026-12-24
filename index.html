@@ -79,6 +79,7 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .foot{display:flex;justify-content:space-between;align-items:center;padding:2px 12px 2px 24px;border-top:1px solid var(--line);font-size:12px;position:relative}
 .foot button{padding:8px}.foot i{font-style:normal;font-family:var(--serif);color:var(--sub)}
 .rings{position:absolute;z-index:2;left:-12px;top:20px;bottom:20px;width:32px;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='28'><ellipse cx='23' cy='16' rx='5' ry='5' fill='%233f5f7d'/><path d='M24 15C20 7 3 6 3 13s14 9 20 4' fill='none' stroke='%23788a9b' stroke-width='4.5' stroke-linecap='round'/><path d='M22 12C17 8 6 8 5 12' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/></svg>");background-size:32px 28px;background-repeat:no-repeat round}
+.date.sun b,.date.sun strong{color:#e11d48}.date.sun #dYm{color:#000}
 </style>
 <div class="book">
 <div class="rings" aria-hidden="true"></div>
@@ -181,7 +182,7 @@ function render(){
   if($('page').hidden)return;
   const k=ymd(cur), d=day(k);
   $('dNum').textContent=cur.getDate(); $('dYm').textContent=`${cur.getFullYear()}. ${cur.getMonth()+1}`;
-  $('dWk').textContent=WK[cur.getDay()]+'요일'; $('pageNo').textContent=`- ${cur.getDate()} -`;
+  $('dWk').textContent=WK[cur.getDay()]+'요일'; $('dNum').parentNode.classList.toggle('sun',cur.getDay()===0); $('pageNo').textContent=`- ${cur.getDate()} -`;
   $('modeBtn').className='pill'+(memoMode?' on':''); $('modeBtn').querySelector('span').textContent=memoMode?'일정표':'메모장';
   $('modeName').textContent=memoMode?'메모장 모드':'일정표 모드';
   const body=$('body');
