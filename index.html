@@ -598,6 +598,9 @@
                 </div>
                 <div class="flex gap-2">
                     <input id="evMemo" type="text" placeholder="메모 (관계, 장소 등 선택)" class="flex-1 rounded-lg bg-white border border-paper-line px-2.5 py-1.5 text-xs text-paper-ink outline-none focus:border-cyan-500" />
+                    <button id="evDeleteEditBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-600 text-xs font-bold transition shrink-0">
+                        삭제
+                    </button>
                     <button id="evCancelEditBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-paper-card border border-paper-line hover:bg-paper-bg text-paper-muted text-xs font-medium transition shrink-0">
                         취소
                     </button>
@@ -1434,6 +1437,7 @@
         const evAmountEl = document.getElementById('evAmount');
         const evMemoEl = document.getElementById('evMemo');
         const evSubmitBtnEl = document.getElementById('evSubmitBtn');
+        const evDeleteEditBtnEl = document.getElementById('evDeleteEditBtn');
         const evCancelEditBtnEl = document.getElementById('evCancelEditBtn');
         const evSearchInputEl = document.getElementById('evSearchInput');
         const evFilterTypeEl = document.getElementById('evFilterType');
@@ -1474,6 +1478,7 @@
             evAmountEl.value = '';
             evMemoEl.value = '';
             evSubmitBtnEl.textContent = '저장';
+            evDeleteEditBtnEl.classList.add('hidden');
             evCancelEditBtnEl.classList.add('hidden');
         }
 
@@ -1486,6 +1491,7 @@
             evAmountEl.value = item.amount ?? '';
             evMemoEl.value = item.memo || '';
             evSubmitBtnEl.textContent = '수정';
+            evDeleteEditBtnEl.classList.remove('hidden');
             evCancelEditBtnEl.classList.remove('hidden');
             evNameEl.focus();
             evNameEl.select();
@@ -1539,19 +1545,10 @@
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         <span data-edit-area class="text-xs font-bold cursor-pointer ${isSent ? 'text-rose-600' : 'text-sky-700'}">${Number(item.amount).toLocaleString()}원</span>
-                        <button type="button" data-del-id="${item.id}" class="text-[11px] text-paper-muted/70 hover:text-rose-500 px-1 py-0.5" title="삭제">✕</button>
                     </div>
                 `;
                 row.querySelectorAll('[data-edit-area]').forEach((el) => {
                     el.addEventListener('click', () => startEditEvent(item));
-                });
-                row.querySelector('[data-del-id]').addEventListener('click', () => {
-                    if (editingEventId === item.id) {
-                        resetEventForm();
-                    }
-                    eventNotes = eventNotes.filter((e) => e.id !== item.id);
-                    saveEventNotes();
-                    renderEventNotes();
                 });
                 eventNoteListEl.appendChild(row);
             }
@@ -1569,6 +1566,13 @@
 
         eventNoteBtnEl.addEventListener('click', openEventNoteModal);
         closeEventNoteBtnEl.addEventListener('click', closeEventNoteModal);
+        evDeleteEditBtnEl.addEventListener('click', () => {
+            if (!editingEventId) return;
+            eventNotes = eventNotes.filter((e) => e.id !== editingEventId);
+            saveEventNotes();
+            resetEventForm();
+            renderEventNotes();
+        });
         evCancelEditBtnEl.addEventListener('click', () => {
             resetEventForm();
             renderEventNotes();
