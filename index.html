@@ -124,7 +124,10 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .quick button:last-child{border-color:#cbd5e1;color:#475569}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:10px}
 .cal span{font-size:12px;color:var(--sub)}.cal button{aspect-ratio:1;border-radius:50%;position:relative}
-.cal button.has:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--cyan);bottom:5px;left:calc(50% - 2.5px)}
+.dots{position:absolute;left:0;right:0;bottom:1px;display:flex;justify-content:center;gap:3px}
+.dots i,.legend i{width:8px;height:8px;border-radius:50%;background:#f97316}.dots i.m,.legend i.m{background:#16a34a}
+.cal button.sel .dots i{box-shadow:0 0 0 1.5px #fff}
+.legend{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:12px;font-size:12px;color:var(--sub)}.legend i{display:inline-block;margin-left:10px}
 .cal button.sel{background:var(--blue);color:#fff}.cal .su{color:#e11d48}.cal .sa{color:#2563eb}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2f3e52;color:#fff;padding:9px 18px;border-radius:30px;font-size:14px;z-index:30;width:max-content;max-width:90vw}
 .sm header{padding:11px 16px;font-size:15px}.sm header button{font-size:22px}
@@ -162,7 +165,7 @@ function push(b){ if(!col)return; clearTimeout(timers[b]); timers[b]=setTimeout(
   busy[b]=0},700)}
 function put(b,k,v){(S[b]??={items:{}}).items[k]={...v,u:Date.now()};persist();push(b)}
 const day=s=>items('d-'+s.slice(0,7))[s]||{h:{},m:''};
-const hasDay=s=>{const d=day(s);return !!(d.m||Object.values(d.h||{}).some(Boolean))};
+const dots=s=>{const d=day(s);return `<span class="dots">${Object.values(d.h||{}).some(t=>t.trim())?'<i></i>':''}${(d.m||'').trim()?'<i class="m"></i>':''}</span>`};
 const events=()=>Object.keys(S).filter(b=>b.startsWith('e-')).flatMap(b=>Object.entries(items(b)).map(([id,v])=>({...v,id,b}))).filter(e=>!e.del).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 const DEF={kinds:['결혼','장례','돌잔치','생일','환갑·칠순','개업','집들이','기타'],rels:['가족','친척','친구','직장','이웃','지인']};
 const opts=k=>items('opt')[k]?.v||DEF[k];
@@ -218,8 +221,8 @@ $('monthBtn').onclick=()=>calendar(new Date(cur.getFullYear(),cur.getMonth(),1))
 function calendar(m){
   const y=m.getFullYear(),mo=m.getMonth();
   let h=`<div class="fr"><button class="pm minus" id="cp">‹</button><input type="month" id="cm" value="${y}-${pad(mo+1)}"><button class="pm minus" id="cn">›</button></div><div class="cal">${WK.map(w=>`<span>${w}</span>`).join('')}${'<i></i>'.repeat(m.getDay())}`;
-  for(let i=1,n=new Date(y,mo+1,0).getDate();i<=n;i++){const d=new Date(y,mo,i),k=ymd(d);h+=`<button data-d="${i}" class="${hasDay(k)?'has ':''}${k===ymd(cur)?'sel':d.getDay()==0?'su':d.getDay()==6?'sa':''}">${i}</button>`}
-  modal('날짜 선택',h+'</div>');
+  for(let i=1,n=new Date(y,mo+1,0).getDate();i<=n;i++){const d=new Date(y,mo,i),k=ymd(d);h+=`<button data-d="${i}" class="${k===ymd(cur)?'sel':d.getDay()==0?'su':d.getDay()==6?'sa':''}">${i}${dots(k)}</button>`}
+  modal('날짜 선택',h+'</div><div class="legend"><i></i>일정<i class="m"></i>메모</div>');
   $('cp').onclick=()=>calendar(new Date(y,mo-1,1));$('cn').onclick=()=>calendar(new Date(y,mo+1,1));
   $('cm').onchange=e=>{const[a,b]=e.target.value.split('-');if(a)calendar(new Date(a,b-1,1))};
   $('mBody').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{closeM();go(new Date(y,mo,+b.dataset.d))});
@@ -273,12 +276,18 @@ function form(ev){
   if(ev)$('del').onclick=async()=>{if(await ask('이 내역을 삭제할까요?',{ok:'삭제'})){put(bucket,id,{del:true});list()}};
 }
 
-let downloads=null;
-$('backupBtn').onclick=async()=>{
-  const data=JSON.stringify({app:'diary',v:1,store:S}),filename=`diary-backup-${ymd(new Date())}.json`;
-  if(downloads){try{await downloads.save({filename,data});toast('백업 파일을 저장했습니다.')}catch(e){toast('백업이 저장되지 않았습니다.')}return}
-  modal('백업','<p>아래 내용을 복사해 메모 앱 등에 보관하세요.</p><textarea class="field" id="dump" rows="8" readonly></textarea><button class="big" id="copy">복사하기</button>');
+const copyBackup=(data,why)=>{
+  modal('백업',`<p>${why}</p><textarea class="field" id="dump" rows="6" readonly></textarea><button class="big" id="copy">복사하기</button>`);
   $('dump').value=data;$('copy').onclick=()=>navigator.clipboard.writeText(data).then(()=>toast('복사했습니다.'),()=>{$('dump').select();toast('길게 눌러 복사해 주세요.')});
+};
+$('backupBtn').onclick=async()=>{
+  const data=JSON.stringify({app:'diary',v:1,store:S}),filename=`my-diary-backup-${ymd(new Date())}.json`;
+  toast('백업 파일을 준비합니다.');
+  const dl=window.claude?.use?await Promise.race([claude.use('downloads'),new Promise(r=>setTimeout(r,8000,null))]):null;
+  const fail='이 화면에서는 파일로 저장할 수 없습니다. 삼성 브라우저에서 claude.ai에 로그인해 다이어리를 열고 백업해 주세요. 급하면 아래 내용을 복사해 보관하세요.';
+  if(!dl)return copyBackup(data,fail);
+  try{await dl.save({filename,data});toast('백업 파일을 저장했습니다.')}
+  catch(e){if(e?.code==='declined')toast('저장을 취소했습니다.');else if(e?.code==='rate_limited')toast('잠시 후 다시 눌러 주세요.');else copyBackup(data,fail)}
 };
 function restore(text){
   let src;try{const j=JSON.parse(text);if(j.app!=='diary')throw 0;src=j.store}catch(e){return toast('이 다이어리의 백업 파일이 아닙니다.')}
@@ -293,7 +302,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)re
 render();
 (async()=>{
   if(!window.claude?.use)return;
-  claude.use('downloads').then(d=>downloads=d);
+  claude.use('downloads');
   const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
   const uid=db&&user&&await user.id(); if(!uid)return;
   const c=db.collection(`data/users/${uid}/lists/diary`); let synced=false;
