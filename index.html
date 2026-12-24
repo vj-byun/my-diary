@@ -49,12 +49,12 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 </div>
 
 <style>
-.book{flex:1;min-height:0;position:relative;margin:7px 6px 3px 0}
+.book{flex:1;min-height:0;position:relative;margin:7px 6px 3px 10px}
 .book:before,.book:after{content:"";position:absolute;inset:5px -3px -2px 3px;border-radius:26px;background:#e6f0f8;border:1px solid #c3d8e8}
 .book:before{inset:10px -6px -4px 6px}
 .face{position:absolute;inset:0;z-index:1;border-radius:26px;overflow:hidden}
 #cover{width:100%;background:radial-gradient(#ffffff22 1.5px,transparent 1.5px) 0 0/18px 18px,linear-gradient(160deg,#afd0ea,#72aadb);border:1px solid #86aecd;color:#fff;box-shadow:inset 14px 0 24px -12px #3d6f9955}
-#cover .stitch{position:absolute;inset:26px;border:2px dashed #ffffffbb;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9% 0 7%}
+#cover .stitch{position:absolute;inset:26px 22px 26px 34px;border:2px dashed #ffffffbb;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9% 0 7%}
 #cover .yr{font-family:var(--serif);font-size:21px;letter-spacing:.4em;padding-left:.4em}
 #cover .yr:before{content:"";display:block;width:64px;height:1px;background:#fff;margin:0 auto 12px;transform:translateX(-4px)}
 #cover h1{font:400 clamp(56px,21vw,96px)/1 var(--serif);text-shadow:0 4px 10px #3d6f9944;text-align:center}
@@ -62,25 +62,26 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #cover .hint{border:1px solid #ffffff88;background:#ffffff22;border-radius:30px;padding:9px 24px;font-weight:500;font-size:15px}
 #cover .ribbon{position:absolute;bottom:0;right:17%;width:32px;height:24px;background:#4a89c2}
 #page{background:#f7fafc;border:1px solid var(--line);display:flex;flex-direction:column;box-shadow:inset 14px 0 20px -14px #5b7f9c55}
-.head{padding:8px 18px 6px;border-bottom:1px solid var(--line)}
+.head{padding:8px 18px 6px 30px;border-bottom:1px solid var(--line)}
 .mode{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--sub)}
 #modeBtn{border:1px solid var(--line)}#modeBtn.on{background:var(--blue);color:var(--ink)}#modeBtn.on svg{color:var(--ink)}
 .date{display:flex;align-items:flex-end;gap:12px;margin-top:4px}
 .date b{font:400 38px/1 var(--serif)}
 .date span{font-size:11px;color:#5b6b7c;letter-spacing:.06em;line-height:1.5}
 .date strong{display:block;font:700 13px var(--serif);color:var(--blue)}
-#body{flex:1;min-height:0;overflow-y:auto;padding:2px 16px}
+#body{flex:1;min-height:0;overflow-y:auto;padding:2px 16px 2px 28px}
 .slot{display:flex;gap:10px;padding:4px 2px;border-bottom:1px solid var(--line);min-height:40px}
 .slot label{width:52px;flex:none;font-size:13px;font-weight:500;color:#5b6b7c;line-height:1.2}
 .slot label small{display:block;font-size:10px;font-weight:400;color:var(--sub)}
 .slot textarea{flex:1;border:0;background:none;resize:none;overflow:hidden;font-size:14px;line-height:20px;padding-top:5px;min-height:30px;outline:none}
 .slot textarea::placeholder{font-style:italic;color:#b8c2cc}
 #memo{width:100%;border:0;outline:none;resize:none;overflow:hidden;font:400 15px/30px var(--serif);min-height:100%;background:repeating-linear-gradient(transparent 0 29px,#b5cde0 29px 30px) local}
-.foot{display:flex;justify-content:space-between;align-items:center;padding:2px 48px 2px 12px;border-top:1px solid var(--line);font-size:12px;position:relative}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:2px 12px 2px 24px;border-top:1px solid var(--line);font-size:12px;position:relative}
 .foot button{padding:8px}.foot i{font-style:normal;font-family:var(--serif);color:var(--sub)}
-.foot:after{content:"";position:absolute;right:0;bottom:0;width:36px;height:36px;background:linear-gradient(135deg,#fff 50%,#d5e6f4 50%);border-radius:10px 0 0 0;box-shadow:-2px -2px 6px #5b7f9c22}
+.rings{position:absolute;z-index:2;left:-12px;top:20px;bottom:20px;width:32px;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='28'><ellipse cx='23' cy='16' rx='5' ry='5' fill='%233f5f7d'/><path d='M24 15C20 7 3 6 3 13s14 9 20 4' fill='none' stroke='%23788a9b' stroke-width='4.5' stroke-linecap='round'/><path d='M22 12C17 8 6 8 5 12' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/></svg>");background-size:32px 28px;background-repeat:no-repeat round}
 </style>
 <div class="book">
+<div class="rings" aria-hidden="true"></div>
 <button class="face" id="cover" aria-label="다이어리 열기">
 <span class="stitch"><span class="yr" id="coverYear"></span><span><h1>Diary</h1><p>DAILY RECORD</p></span><span class="hint">표지를 터치하여 열기</span></span>
 <span class="ribbon"></span>
@@ -133,7 +134,7 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .sm .row{gap:8px;margin-top:8px}.sm .field{padding:8px 10px;font-size:12px;border-radius:10px}
 .sm .item{padding:8px 11px;margin-top:7px;border-radius:11px;font-size:13px}.sm .item small{font-size:11px;line-height:1.5}
 .sm .empty{padding:22px 0}
-.sm .fr{margin-top:8px}.sm .fr>label{width:58px;font-size:13px}
+.sm .fr{margin-top:8px}.sm .fr input[type=date]{padding-left:6px;padding-right:6px}.sm .fr>label{width:58px;font-size:13px}
 .sm .fr input,.sm .fr select{padding-top:6px;padding-bottom:6px;font-size:13px}
 .sm .pm{width:32px;height:32px;font-size:17px}.sm .quick{margin-top:8px}.sm .quick button{font-size:11px;padding:5px 0}
 </style>
@@ -190,9 +191,19 @@ $('body').addEventListener('input',e=>{const t=e.target,k=ymd(cur),d=day(k),n={h
   if(t.id==='memo')n.m=t.value;else n.h[t.dataset.h]=t.value;put('d-'+k.slice(0,7),k,n);grow(t)});
 const open=()=>{$('cover').hidden=true;$('page').hidden=false;render();$('body').scrollTop=0};
 const go=d=>{cur=d;open()};
-const shiftDay=n=>go(new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+n));
+let ac;
+function paperSound(){try{
+  ac??=new (window.AudioContext||window.webkitAudioContext)(); ac.resume();
+  const len=.42, buf=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate), a=buf.getChannelData(0); let grain=1;
+  for(let i=0;i<a.length;i++){const p=i/a.length;if(i%220===0)grain=.35+Math.random()*.65;
+    a[i]=(Math.random()*2-1)*grain*(Math.pow(Math.sin(Math.PI*p),1.6)*.8+(p>.82?Math.exp(-(p-.82)*40)*.7:0))}
+  const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;
+  src.buffer=buf;f.type='bandpass';f.Q.value=.7;f.frequency.setValueAtTime(1500,t);f.frequency.exponentialRampToValueAtTime(4200,t+len);
+  g.gain.value=.35;src.connect(f).connect(g).connect(ac.destination);src.start();
+}catch(e){}}
+const shiftDay=n=>{paperSound();document.activeElement?.blur();go(new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+n))};
 const shiftMonth=n=>{const y=cur.getFullYear(),m=cur.getMonth()+n;cur=new Date(y,m,Math.min(cur.getDate(),new Date(y,m+1,0).getDate()));render()};
-$('cover').onclick=open; $('coverBtn').onclick=()=>{$('page').hidden=true;$('cover').hidden=false};
+$('cover').onclick=()=>{paperSound();open()}; $('coverBtn').onclick=()=>{$('page').hidden=true;$('cover').hidden=false};
 $('todayBtn').onclick=()=>go(new Date()); $('prevD').onclick=()=>shiftDay(-1); $('nextD').onclick=()=>shiftDay(1);
 $('prevY').onclick=()=>shiftMonth(-12); $('nextY').onclick=()=>shiftMonth(12); $('prevM').onclick=()=>shiftMonth(-1); $('nextM').onclick=()=>shiftMonth(1);
 $('modeBtn').onclick=()=>{memoMode=!memoMode;render();$('body').scrollTop=0};
@@ -242,11 +253,13 @@ function form(ev){
   const sel=(id,key,label,v,blank)=>`<div class="fr"><label for="${id}">${label}</label><select id="${id}">${blank?`<option value="">${blank}</option>`:''}${[...new Set([...opts(key),v].filter(Boolean))].map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select><button class="pm" data-add="${key}" data-s="${id}" aria-label="${label} 추가">+</button><button class="pm minus" data-del="${key}" data-s="${id}" aria-label="${label} 삭제">−</button></div>`;
   const txt=(id,label,v,ph,type='text',mode='')=>`<div class="fr"><label for="${id}">${label}</label><input id="${id}" type="${type}" ${mode?`inputmode="${mode}"`:''} value="${esc(v)}" placeholder="${ph}"></div>`;
   modal(ev?'경조사 내역 수정':'경조사 내역 입력',`<div class="radios"><label class="in"><input type="radio" name="t" value="in"${e.t==='in'?' checked':''}> 받은돈 (수입)</label><label class="out"><input type="radio" name="t" value="out"${e.t!=='in'?' checked':''}> 나간돈 (지출)</label></div>`
-    +txt('fd','날짜',e.date,'','date')+txt('fn','이름',e.name,'직접 입력')+txt('ft','전화번호',e.tel,'선택 입력','tel')
+    +`<div class="fr"><label for="fd">날짜</label><button class="pm minus" data-y="-1" aria-label="이전 해">«</button><input id="fd" type="date" value="${esc(e.date)}"><button class="pm minus" data-y="1" aria-label="다음 해">»</button></div>`+txt('fn','이름',e.name,'직접 입력')+txt('ft','전화번호',e.tel,'선택 입력','tel')
     +sel('fk','kinds','경조사',e.kind)+sel('fr','rels','관계',e.rel,'관계 선택 (선택)')
     +txt('fa','금액',e.amt?Number(e.amt).toLocaleString():'','직접 입력 또는 아래 버튼','text','numeric')
     +`<div class="quick"><button data-v="10000">+만원</button><button data-v="50000">+오만원</button><button data-v="100000">+십만원</button><button data-v="0">재입력</button></div>`
     +txt('fm','메모',e.memo,'장소, 특이사항 등 입력')+`<button class="big" id="save">저장</button>${ev?'<button class="big red" id="del">삭제</button>':''}`,list);
+  $('mBody').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{const[y,m,d]=($('fd').value||ymd(new Date())).split('-').map(Number),n=y+Number(b.dataset.y);
+    $('fd').value=ymd(new Date(n,m-1,Math.min(d,new Date(n,m,0).getDate())))});
   const a=$('fa'),num=()=>Number(a.value.replace(/\D/g,''));
   a.oninput=()=>a.value=num()?num().toLocaleString():'';
   $('mBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;a.value=v?(num()+v).toLocaleString():''});
