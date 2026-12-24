@@ -1,1617 +1,300 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Diary - 감성 종이 다이어리</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Gowun Batang & Noto Sans KR -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Noto Sans KR"', 'sans-serif'],
-                        serif: ['"Gowun Batang"', 'serif'],
-                    },
-                    colors: {
-                        paper: {
-                            bg: '#EEF7FC',
-                            card: '#F9FCFE',
-                            line: '#D4E6F1',
-                            ink: '#2C3E50',
-                            muted: '#5D6D7E',
-                            accent: '#5DADE2',
-                            accentDark: '#3498DB',
-                            accentLight: '#E1F0FA',
-                            highlight: '#D4EBF9',
-                            desk: '#D6EAF8',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        /* 전체 배경: 차분하고 맑은 파스텔 블루 그라데이션 및 미세한 도트 텍스처 */
-        body {
-            background: linear-gradient(135deg, #EBF5FB 0%, #D6EAF8 100%);
-            background-image:
-                radial-gradient(rgba(93, 173, 226, 0.14) 1px, transparent 0),
-                radial-gradient(rgba(127, 179, 213, 0.1) 1px, transparent 0),
-                linear-gradient(135deg, #EBF5FB 0%, #D6EAF8 100%);
-            background-size: 24px 24px, 24px 24px, 100% 100%;
-            background-position: 0 0, 12px 12px, 0 0;
-            color: #2C3E50;
-            overflow-x: hidden;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        /* 종이 질감 효과 (아주 연한 하늘빛이 감도는 화이트) */
-        .paper-texture {
-            background-color: #F7FBFE;
-            background-image: linear-gradient(
-                to right,
-                rgba(169, 204, 227, 0.24) 0%,
-                rgba(247, 251, 254, 0) 6%,
-                rgba(247, 251, 254, 0) 96%,
-                rgba(93, 109, 126, 0.06) 100%
-            );
-            box-shadow:
-                0 12px 30px -10px rgba(44, 62, 80, 0.14),
-                0 4px 10px -2px rgba(93, 173, 226, 0.12),
-                inset -2px 0 6px rgba(127, 179, 213, 0.1);
-        }
-
-        /* 책등(바인딩) 그림자 및 디테일 */
-        .notebook-spine {
-            position: relative;
-        }
-        .notebook-spine::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            width: 14px;
-            background: linear-gradient(90deg, rgba(44, 62, 80, 0.1) 0%, rgba(93, 173, 226, 0.04) 60%, transparent 100%);
-            pointer-events: none;
-            z-index: 10;
-            border-top-left-radius: 1rem;
-            border-bottom-left-radius: 1rem;
-        }
-
-        /* 3D 페이지 넘김 컨테이너 */
-        .book-stage {
-            perspective: 1600px;
-        }
-
-        .diary-page {
-            transform-style: preserve-3d;
-            transition: transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.45s ease;
-            transform-origin: left center;
-        }
-
-        .page-exit-next {
-            transform: rotateY(-28deg) translateX(-18%) scale(0.96);
-            opacity: 0;
-        }
-        .page-exit-prev {
-            transform: rotateY(22deg) translateX(18%) scale(0.96);
-            opacity: 0;
-        }
-        .page-enter-next {
-            transform: rotateY(18deg) translateX(15%) scale(0.98);
-            opacity: 0;
-        }
-        .page-enter-prev {
-            transform: rotateY(-18deg) translateX(-15%) scale(0.98);
-            opacity: 0;
-        }
-
-        /* 책장 오른쪽 아래 모서리 접힘(Curl) 효과 */
-        .page-corner-curl {
-            position: absolute;
-            bottom: 0;
-            right: 0;
-            width: 36px;
-            height: 36px;
-            background: linear-gradient(135deg, transparent 48%, rgba(93, 173, 226, 0.22) 50%, #D4EBF9 56%, #F7FBFE 100%);
-            box-shadow: -3px -3px 6px rgba(44, 62, 80, 0.08);
-            border-top-left-radius: 8px;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            z-index: 20;
-        }
-        .page-corner-curl:hover {
-            width: 48px;
-            height: 48px;
-        }
-
-        /* 커스텀 스크롤바 */
-        .custom-scroll::-webkit-scrollbar {
-            width: 5px;
-        }
-        .custom-scroll::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        .custom-scroll::-webkit-scrollbar-thumb {
-            background: #A9CCE3;
-            border-radius: 9999px;
-        }
-        .custom-scroll::-webkit-scrollbar-thumb:hover {
-            background: #7FB3D5;
-        }
-
-        /* 스프링 바인더 링 */
-        .ring-binder {
-            width: 22px;
-            height: 10px;
-            background: linear-gradient(180deg, #B8D4E8 0%, #7FB3D5 50%, #4A7A9C 100%);
-            border-radius: 5px;
-            box-shadow: 0 2px 4px rgba(44, 62, 80, 0.22);
-        }
-        .ring-hole {
-            width: 10px;
-            height: 10px;
-            background-color: #D4E6F1;
-            border-radius: 9999px;
-            box-shadow: inset 0 1px 3px rgba(44, 62, 80, 0.22);
-        }
-
-        /* ===== 공책 줄칸 점선 메모장 스타일 ===== */
-        .lined-notepad-wrap {
-            position: relative;
-            width: 100%;
-            min-height: 100%;
-        }
-
-        .lined-notepad-bg {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            background-image: repeating-linear-gradient(
-                to bottom,
-                transparent 0px,
-                transparent 35px,
-                rgba(127, 179, 213, 0.65) 35px,
-                rgba(127, 179, 213, 0.65) 36px
-            );
-            -webkit-mask-image: repeating-linear-gradient(
-                to right,
-                #000 0px,
-                #000 5px,
-                transparent 5px,
-                transparent 9px
-            );
-            mask-image: repeating-linear-gradient(
-                to right,
-                #000 0px,
-                #000 5px,
-                transparent 5px,
-                transparent 9px
-            );
-        }
-
-        .lined-notepad-textarea {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            min-height: 460px;
-            background: transparent;
-            border: none;
-            outline: none;
-            resize: none;
-            line-height: 36px;
-            padding: 0 4px 24px 4px;
-            font-size: 15px;
-            color: #2C3E50;
-            background-attachment: local;
-        }
-
-        /* ===== 인터랙티브 앞표지(Front Cover) ===== */
-        .diary-cover {
-            position: absolute;
-            inset: 0;
-            z-index: 40;
-            transform-origin: left center;
-            transform-style: preserve-3d;
-            backface-visibility: hidden;
-            transition: transform 0.85s cubic-bezier(0.28, 0.82, 0.28, 1), opacity 0.65s ease;
-            background:
-                radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 0),
-                radial-gradient(rgba(44, 62, 80, 0.04) 1px, transparent 0),
-                linear-gradient(145deg, #AED6F1 0%, #85C1E9 48%, #5DADE2 100%);
-            background-size: 16px 16px, 12px 12px, 100% 100%;
-            background-position: 0 0, 6px 6px, 0 0;
-            box-shadow:
-                0 18px 40px -12px rgba(44, 62, 80, 0.28),
-                inset 14px 0 22px -10px rgba(44, 62, 80, 0.22),
-                inset -2px 0 4px rgba(255, 255, 255, 0.35);
-            cursor: pointer;
-        }
-
-        .diary-cover:hover {
-            filter: brightness(1.02);
-        }
-
-        .diary-cover.cover-opened {
-            transform: rotateY(-155deg);
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .cover-stitch-frame {
-            border: 1.5px dashed rgba(255, 255, 255, 0.65);
-            box-shadow: inset 0 0 0 1px rgba(44, 62, 80, 0.06);
-        }
-
-        .cover-title-emboss {
-            color: #FFFFFF;
-            text-shadow:
-                0 1px 1px rgba(44, 62, 80, 0.2),
-                0 3px 8px rgba(41, 128, 185, 0.35);
-        }
-
-        .cover-ribbon {
-            position: absolute;
-            bottom: -14px;
-            right: 52px;
-            width: 24px;
-            height: 36px;
-            background: linear-gradient(180deg, #2E86C1 0%, #5DADE2 100%);
-            clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
-            box-shadow: 0 4px 8px rgba(44, 62, 80, 0.2);
-            transition: transform 0.3s ease;
-        }
-
-        .diary-cover:hover .cover-ribbon {
-            transform: translateY(3px);
-        }
-
-        @keyframes softPulse {
-            0%, 100% { opacity: 0.72; }
-            50% { opacity: 1; }
-        }
-        .hint-pulse {
-            animation: softPulse 2.4s ease-in-out infinite;
-        }
-
-        /* 모달 기본 완전 숨김 보장 */
-        .modal-hidden {
-            display: none !important;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diary 다이어리</title>
+<meta name="claude:search" content="하늘색 표지의 한국어 다이어리 앱입니다. 날짜별 시간 일정표와 줄노트 메모장을 쓰고, 경조사 수입과 지출을 기록합니다. 검색, 백업, 복원을 할 수 있습니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2f3e52;--sub:#7b8998;--blue:#6fa8d9;--teal:#5db8d0;--cyan:#06b4d0;--line:#dbe6ee;--serif:'Gowun Batang',serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Noto Sans KR',sans-serif;color:var(--ink);background:#e8f1f8 radial-gradient(#cddeea 1.5px,transparent 1.5px) 0 0/28px 28px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 md:p-6 select-none">
-
-    <!-- 전체 앱 컨테이너 -->
-    <div class="w-full max-w-2xl mx-auto flex flex-col">
-
-        <!-- 상단 컨트롤 헤더 -->
-        <header class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1 sm:px-2">
-            <!-- 좌측: 달력 이동 -->
-            <div class="flex items-center gap-1.5 sm:gap-2">
-                <button id="prevMonthBtn" type="button" class="p-2 rounded-full bg-paper-card/85 hover:bg-paper-card text-paper-muted hover:text-paper-ink shadow-sm transition active:scale-95" title="이전 달">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
-                </button>
-                <button id="calendarToggleBtn" type="button" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-paper-card/90 hover:bg-paper-card shadow-sm border border-paper-line/80 text-xs sm:text-sm font-medium text-paper-ink transition active:scale-95">
-                    <svg class="w-4 h-4 text-paper-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    <span id="headerMonthLabel" class="font-serif">2026년 12월</span>
-                </button>
-                <button id="nextMonthBtn" type="button" class="p-2 rounded-full bg-paper-card/85 hover:bg-paper-card text-paper-muted hover:text-paper-ink shadow-sm transition active:scale-95" title="다음 달">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
-                </button>
-            </div>
-
-            <!-- 우측: 검색, 저장상태, 백업, 복원, 표지, 오늘로 이동 -->
-            <div class="flex items-center gap-1.5 flex-wrap justify-end">
-                <span id="saveStatus" class="text-[11px] text-paper-muted opacity-0 transition-opacity duration-300 hidden md:inline mr-0.5">저장됨</span>
-
-                <button id="searchBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-paper-card/90 hover:bg-paper-card border border-paper-line/80 text-paper-ink text-xs font-medium shadow-sm transition active:scale-95 flex items-center gap-1" title="기록 검색">
-                    <svg class="w-3.5 h-3.5 text-paper-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/></svg>
-                    <span>검색</span>
-                </button>
-
-                <button id="eventNoteBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-cyan-500/90 hover:bg-cyan-500 text-white text-xs font-medium shadow-sm transition active:scale-95 flex items-center gap-1" title="경조사 노트">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-                    <span>경조사</span>
-                </button>
-                
-                <button id="backupBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-paper-card/90 hover:bg-paper-card border border-paper-line/80 text-paper-ink text-xs font-medium shadow-sm transition active:scale-95 flex items-center gap-1" title="기록을 JSON 파일로 백업">
-                    <svg class="w-3.5 h-3.5 text-paper-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                    <span>백업</span>
-                </button>
-
-                <button id="restoreBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-paper-card/90 hover:bg-paper-card border border-paper-line/80 text-paper-ink text-xs font-medium shadow-sm transition active:scale-95 flex items-center gap-1" title="백업 JSON 파일에서 기록 복원">
-                    <svg class="w-3.5 h-3.5 text-paper-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                    <span>복원</span>
-                </button>
-                <input id="restoreFileInput" type="file" accept=".json,application/json" style="display:none;" />
-
-                <button id="closeCoverBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-paper-card/90 hover:bg-paper-card border border-paper-line/80 text-paper-ink text-xs font-medium shadow-sm transition active:scale-95 flex items-center gap-1" title="앞표지로 돌아가기">
-                    <svg class="w-3.5 h-3.5 text-paper-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                    <span>표지</span>
-                </button>
-
-                <button id="todayBtn" type="button" class="px-3 py-1.5 rounded-full bg-paper-accent text-white text-xs font-medium shadow-sm hover:bg-paper-accentDark transition active:scale-95">
-                    오늘로 이동
-                </button>
-            </div>
-        </header>
-
-        <!-- 다이어리 책 무대 (3D Perspective) -->
-        <div class="book-stage relative w-full">
-            <!-- 뒤쪽 겹쳐진 종이 레이어 (입체감) -->
-            <div class="absolute inset-0 bg-[#E6F2FA] rounded-2xl transform translate-x-1.5 translate-y-1.5 border border-[#C5DFEE] -z-10"></div>
-            <div class="absolute inset-0 bg-[#D8EBF7] rounded-2xl transform translate-x-3 translate-y-3 border border-[#A9CCE3] -z-20"></div>
-
-            <!-- 왼쪽 스프링 바인더 장식 -->
-            <div class="hidden sm:flex flex-col justify-between py-10 absolute -left-3 top-0 bottom-0 z-30 pointer-events-none">
-                <div class="flex items-center -space-x-2"><div class="ring-binder"></div><div class="ring-hole"></div></div>
-                <div class="flex items-center -space-x-2"><div class="ring-binder"></div><div class="ring-hole"></div></div>
-                <div class="flex items-center -space-x-2"><div class="ring-binder"></div><div class="ring-hole"></div></div>
-                <div class="flex items-center -space-x-2"><div class="ring-binder"></div><div class="ring-hole"></div></div>
-                <div class="flex items-center -space-x-2"><div class="ring-binder"></div><div class="ring-hole"></div></div>
-                <div class="flex items-center -space-x-2"><div class="ring-binder"></div><div class="ring-hole"></div></div>
-            </div>
-
-            <!-- 실제 넘겨지는 다이어리 페이지 -->
-            <main id="diaryPage" class="diary-page paper-texture notebook-spine rounded-2xl border border-paper-line overflow-hidden relative flex flex-col min-h-[75vh] max-h-[82vh]">
-                
-                <!-- 페이지 상단: 메모장 전환 버튼 & 날짜 표시 (날짜 옆 빈 공간 터치 시 앞표지로 닫기) -->
-                <section id="pageHeaderArea" class="px-5 sm:px-8 pt-4 pb-4 border-b border-paper-line bg-gradient-to-b from-paper-card to-paper-bg/30 cursor-pointer" title="빈 공간을 터치하면 앞표지로 돌아갑니다">
-                    
-                    <!-- 오늘 날짜 바로 위: 메모장 / 일정표 전환 버튼 -->
-                    <div class="flex items-center justify-between mb-3">
-                        <div class="flex items-center gap-2 cursor-default">
-                            <button id="notepadToggleBtn" type="button" class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition active:scale-95 bg-paper-card border-paper-line text-paper-muted hover:text-paper-ink hover:border-paper-accent/70" title="메모장 모드 전환">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                <span id="notepadToggleLabel">메모장</span>
-                            </button>
-                            <span id="modeHintBadge" class="text-[10px] text-paper-muted/80">일정표 모드</span>
-                        </div>
-                    </div>
-
-                    <!-- 날짜 표시 (기분 이모지/한 줄 기록 없이 깔끔한 노트 스타일) -->
-                    <div class="flex items-baseline gap-2.5 cursor-default w-fit">
-                        <span id="pageDayNum" class="font-serif text-4xl sm:text-5xl font-bold text-paper-ink tracking-tight leading-none">17</span>
-                        <div class="flex flex-col">
-                            <span id="pageYearMonth" class="text-[11px] sm:text-xs font-medium text-paper-muted tracking-wider">2026. 12</span>
-                            <span id="pageWeekday" class="font-serif text-sm sm:text-base font-bold text-paper-accent">목요일</span>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- 페이지 중앙 1: 시간대별 타임테이블 메모 영역 (일정표 모드) -->
-                <section id="timelineContainer" class="flex-1 overflow-y-auto custom-scroll px-4 sm:px-8 py-2">
-                    <div id="timelineList" class="divide-y divide-paper-line/70">
-                        <!-- JS로 06:00 ~ 24:00 시간대 행 생성 -->
-                    </div>
-                </section>
-
-                <!-- 페이지 중앙 2: 공책 줄칸 점선 전체 메모장 영역 (메모장 모드) -->
-                <section id="notepadContainer" class="hidden flex-1 overflow-y-auto custom-scroll px-5 sm:px-8 py-4 cursor-text">
-                    <div class="lined-notepad-wrap">
-                        <div class="lined-notepad-bg" aria-hidden="true"></div>
-                        <textarea id="freeNotepadTextarea"
-                            placeholder="점선 줄칸 위를 터치하여 오늘의 생각과 메모를 자유롭게 적어보세요..."
-                            class="lined-notepad-textarea font-serif placeholder:text-paper-muted/45 select-text"></textarea>
-                    </div>
-                </section>
-
-                <!-- 페이지 하단: 페이지 번호 및 넘기기 -->
-                <footer class="px-5 sm:px-8 py-2.5 border-t border-paper-line/60 bg-paper-card/85 flex items-center justify-between text-[11px] text-paper-muted">
-                    <button id="prevDayBtn" type="button" class="flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-paper-bg text-paper-ink transition active:scale-95">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                        이전 날
-                    </button>
-                    <span id="pageFooterCount" class="font-serif tracking-wider">- 17 -</span>
-                    <button id="nextDayBtn" type="button" class="flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-paper-bg text-paper-ink transition active:scale-95 mr-6">
-                        다음 날
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                    </button>
-                </footer>
-
-                <!-- 우측 하단 책장 모서리 넘기기 버튼 -->
-                <div id="cornerCurlBtn" class="page-corner-curl" title="클릭하여 다음 날로 넘기기"></div>
-            </main>
-
-            <!-- 인터랙티브 앞표지 (Front Cover) -->
-            <div id="diaryCover" class="diary-cover rounded-2xl border border-[#7FB3D5] p-6 sm:p-8 flex flex-col justify-between" role="button" tabindex="0" aria-label="다이어리 표지 열기">
-                <div class="cover-stitch-frame flex-1 rounded-xl flex flex-col items-center justify-between py-12 px-6 relative">
-                    <div class="flex flex-col items-center gap-2">
-                        <div class="w-10 h-[1px] bg-white/70"></div>
-                        <span id="coverYearLabel" class="font-serif text-sm tracking-[0.28em] text-white/95 font-medium">2026</span>
-                    </div>
-
-                    <div class="flex flex-col items-center text-center my-6">
-                        <h1 class="cover-title-emboss font-serif text-6xl sm:text-7xl font-bold tracking-wider">Diary</h1>
-                        <p class="mt-3 text-xs sm:text-sm tracking-[0.22em] text-white/85 uppercase font-light">Daily Record</p>
-                    </div>
-
-                    <div class="flex flex-col items-center gap-2">
-                        <span class="hint-pulse px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-[2px] border border-white/40 text-xs sm:text-sm text-white font-medium tracking-wide">
-                            표지를 터치하여 열기
-                        </span>
-                    </div>
-                </div>
-                <div class="cover-ribbon"></div>
-            </div>
-        </div>
-
-        <!-- 하단 조작 팁 -->
-        <p class="text-center text-[11px] text-paper-muted mt-4 px-2">
-            좌우로 스와이프하거나 모서리를 눌러 종이를 넘겨보세요. 상단 메모장 버튼을 누르면 줄칸 메모장으로 바뀝니다.
-        </p>
-    </div>
-
-    <!-- 달력 팝업 모달 (기본 숨김) -->
-    <div id="calendarPopup" class="modal-hidden fixed inset-0 z-50 flex items-center justify-center bg-black/25 backdrop-blur-[2px] p-4">
-        <div class="bg-paper-card rounded-2xl shadow-2xl border border-paper-line w-full max-w-xs p-5 transform transition-all">
-            <div class="flex items-center justify-between mb-4">
-                <button id="calPrevMonth" type="button" class="p-1.5 rounded-full hover:bg-paper-bg text-paper-muted">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                </button>
-                <h3 id="calMonthTitle" class="font-serif font-bold text-base text-paper-ink">2026년 12월</h3>
-                <button id="calNextMonth" type="button" class="p-1.5 rounded-full hover:bg-paper-bg text-paper-muted">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                </button>
-            </div>
-            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-paper-muted mb-2">
-                <div class="text-rose-500">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-blue-500">토</div>
-            </div>
-            <div id="calGrid" class="grid grid-cols-7 gap-1 text-center text-sm"></div>
-            <div class="mt-4 pt-3 border-t border-paper-line flex justify-between items-center">
-                <span class="text-[11px] text-paper-muted flex items-center gap-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-paper-accent inline-block"></span> 기록 있음
-                </span>
-                <button id="closeCalendarBtn" type="button" class="px-3 py-1 text-xs rounded-lg bg-paper-bg hover:bg-paper-line text-paper-ink transition">닫기</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 시간대 메모 작성/수정 모달 (기본 숨김) -->
-    <div id="memoModal" class="modal-hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/30 backdrop-blur-[2px] p-0 sm:p-4">
-        <div class="bg-paper-card w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-paper-line p-5 sm:p-6 transform transition-all">
-            <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2">
-                    <span id="modalTimeBadge" class="px-2.5 py-1 rounded-full bg-paper-accentLight text-paper-accent font-serif font-bold text-sm">09:00</span>
-                    <span id="modalDateText" class="text-xs text-paper-muted">12월 17일 목요일</span>
-                </div>
-                <button id="closeModalBtn" type="button" class="p-1.5 rounded-full hover:bg-paper-bg text-paper-muted">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-
-            <textarea id="memoTextarea" rows="4"
-                placeholder="이 시간에 있었던 일이나 할 일을 편하게 적어보세요..."
-                class="w-full rounded-xl bg-paper-bg/60 border border-paper-line focus:border-paper-accent focus:bg-white outline-none p-3.5 text-sm text-paper-ink resize-none transition leading-relaxed font-serif"></textarea>
-
-            <div class="flex items-center justify-between mt-4">
-                <button id="deleteMemoBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium text-rose-500 hover:bg-rose-50 transition hidden">
-                    메모 삭제
-                </button>
-                <div class="flex items-center gap-2 ml-auto">
-                    <button id="cancelMemoBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium text-paper-muted hover:bg-paper-bg transition">취소</button>
-                    <button id="saveMemoBtn" type="button" class="px-5 py-2 rounded-xl text-xs font-medium bg-paper-accent text-white hover:bg-paper-accentDark shadow-sm transition active:scale-95">저장하기</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 백업/복원 확인 및 알림 모달 (기본 숨김) -->
-    <div id="backupModal" class="modal-hidden fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-[2px] p-4">
-        <div class="bg-paper-card w-full max-w-sm rounded-2xl shadow-2xl border border-paper-line p-5 sm:p-6">
-            <h3 id="backupModalTitle" class="font-serif font-bold text-base text-paper-ink mb-2">알림</h3>
-            <p id="backupModalDesc" class="text-xs sm:text-sm text-paper-muted leading-relaxed mb-4"></p>
-            <div class="flex items-center justify-end gap-2">
-                <button id="backupModalCancelBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium text-paper-muted hover:bg-paper-bg transition">취소</button>
-                <button id="backupModalConfirmBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-paper-accent text-white hover:bg-paper-accentDark shadow-sm transition active:scale-95">확인</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 기록 검색 모달 (기본 숨김) -->
-    <div id="searchModal" class="modal-hidden fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/30 backdrop-blur-[2px] p-3 sm:p-4 pt-12 sm:pt-4">
-        <div class="bg-paper-card w-full max-w-md rounded-2xl shadow-2xl border border-paper-line p-4 sm:p-5 flex flex-col max-h-[80vh]">
-            <div class="flex items-center justify-between mb-3">
-                <h3 class="font-serif font-bold text-base text-paper-ink flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-paper-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/></svg>
-                    다이어리 기록 검색
-                </h3>
-                <button id="closeSearchBtn" type="button" class="p-1.5 rounded-full hover:bg-paper-bg text-paper-muted">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-
-            <div class="relative mb-3">
-                <input id="searchInput" type="text" placeholder="검색할 단어를 입력하세요 (예: 병원, 회의, 메모)"
-                    class="w-full rounded-xl bg-paper-bg/70 border border-paper-line focus:border-paper-accent focus:bg-white outline-none pl-3.5 pr-9 py-2.5 text-sm text-paper-ink transition" />
-                <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-paper-muted hover:text-paper-ink p-1" title="지우기">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-
-            <div id="searchCountText" class="text-[11px] text-paper-muted mb-2 px-0.5">일정표와 메모장의 모든 기록을 검색합니다.</div>
-
-            <div id="searchResultsList" class="flex-1 overflow-y-auto custom-scroll flex flex-col gap-2 pr-0.5 min-h-[120px]">
-                <p class="text-xs text-paper-muted/70 text-center py-8">검색어를 입력하면 결과가 여기에 표시됩니다.</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- 경조사 노트 (event note) 모달 (기본 숨김) -->
-    <div id="eventNoteModal" class="modal-hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[2px] p-1 sm:p-4">
-        <div class="bg-paper-card w-full sm:max-w-2xl rounded-2xl shadow-2xl border border-paper-line p-4 sm:p-6 flex flex-col h-[96vh] sm:h-[90vh] max-h-[96vh]">
-            <!-- 헤더 -->
-            <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-full bg-cyan-500 text-white text-[10px] font-bold flex items-center justify-center leading-tight text-center shadow-sm">event<br/>note</span>
-                    <div>
-                        <h3 class="font-serif font-bold text-base text-paper-ink leading-tight">경조사 노트</h3>
-                        <p class="text-[10px] text-paper-muted">축의금 · 조의금 · 행사 기록 관리</p>
-                    </div>
-                </div>
-                <button id="closeEventNoteBtn" type="button" class="p-1.5 rounded-full hover:bg-paper-bg text-paper-muted">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-
-            <!-- 합계 요약 -->
-            <div class="grid grid-cols-2 gap-2 mb-3">
-                <div class="rounded-xl bg-rose-50 border border-rose-100 px-3 py-2">
-                    <span class="text-[10px] text-rose-500 font-medium block">보낸 금액 (지출)</span>
-                    <strong id="eventSentTotal" class="text-sm font-bold text-rose-600">0원</strong>
-                </div>
-                <div class="rounded-xl bg-sky-50 border border-sky-100 px-3 py-2">
-                    <span class="text-[10px] text-sky-600 font-medium block">받은 금액 (수입)</span>
-                    <strong id="eventRecvTotal" class="text-sm font-bold text-sky-700">0원</strong>
-                </div>
-            </div>
-
-            <!-- 입력 폼 -->
-            <form id="eventNoteForm" class="bg-paper-bg/70 border border-paper-line rounded-xl p-3 mb-3 flex flex-col gap-2">
-                <div class="grid grid-cols-2 gap-2">
-                    <input id="evDate" type="date" required class="rounded-lg bg-white border border-paper-line px-2.5 py-1.5 text-xs text-paper-ink outline-none focus:border-cyan-500" />
-                    <select id="evType" class="rounded-lg bg-white border border-paper-line px-2.5 py-1.5 text-xs text-paper-ink outline-none focus:border-cyan-500">
-                        <option value="sent">보냄 (지출)</option>
-                        <option value="recv">받음 (수입)</option>
-                    </select>
-                </div>
-                <div class="grid grid-cols-3 gap-2">
-                    <input id="evName" type="text" required placeholder="이름 (예: 김철수)" class="rounded-lg bg-white border border-paper-line px-2.5 py-1.5 text-xs text-paper-ink outline-none focus:border-cyan-500" />
-                    <select id="evCategory" class="rounded-lg bg-white border border-paper-line px-2 py-1.5 text-xs text-paper-ink outline-none focus:border-cyan-500">
-                        <option value="결혼">결혼</option>
-                        <option value="장례">장례</option>
-                        <option value="돌/생일">돌/생일</option>
-                        <option value="집들이">집들이</option>
-                        <option value="기타">기타</option>
-                    </select>
-                    <input id="evAmount" type="number" min="0" step="1000" required placeholder="금액(원)" class="rounded-lg bg-white border border-paper-line px-2.5 py-1.5 text-xs text-paper-ink outline-none focus:border-cyan-500" />
-                </div>
-                <div class="flex gap-2">
-                    <input id="evMemo" type="text" placeholder="메모 (관계, 장소 등 선택)" class="flex-1 rounded-lg bg-white border border-paper-line px-2.5 py-1.5 text-xs text-paper-ink outline-none focus:border-cyan-500" />
-                    <button id="evDeleteEditBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-600 text-xs font-bold transition shrink-0">
-                        삭제
-                    </button>
-                    <button id="evCancelEditBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-paper-card border border-paper-line hover:bg-paper-bg text-paper-muted text-xs font-medium transition shrink-0">
-                        취소
-                    </button>
-                    <button id="evSubmitBtn" type="submit" class="px-4 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-600 text-white text-xs font-bold shadow-sm transition active:scale-95 shrink-0">
-                        저장
-                    </button>
-                </div>
-            </form>
-
-            <!-- 목록 필터/검색 -->
-            <div class="flex items-center gap-1.5 mb-2">
-                <input id="evSearchInput" type="text" placeholder="이름·행사·메모 검색..." class="flex-1 rounded-lg bg-paper-bg/60 border border-paper-line px-2.5 py-1.5 text-xs text-paper-ink outline-none focus:border-cyan-500" />
-                <select id="evFilterType" class="rounded-lg bg-paper-bg/60 border border-paper-line px-2 py-1.5 text-xs text-paper-ink outline-none">
-                    <option value="all">전체</option>
-                    <option value="sent">보냄</option>
-                    <option value="recv">받음</option>
-                </select>
-            </div>
-
-            <!-- 내역 리스트 -->
-            <div id="eventNoteList" class="flex-1 overflow-y-auto custom-scroll flex flex-col gap-2 pr-0.5 min-h-[200px]">
-                <p class="text-xs text-paper-muted/70 text-center py-6">등록된 경조사 내역이 없습니다.</p>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // ===== 전역 상태 관리 =====
-        const STORAGE_KEY = 'paper_diary_data_v1';
-        const START_HOUR = 6;
-        const END_HOUR = 24;
-        const WEEKDAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
-
-        let currentDate = new Date();
-        let calendarViewDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
-        let activeEditHour = null;
-        let isAnimating = false;
-        let isNotepadMode = false;
-
-        function loadAllData() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                return raw ? JSON.parse(raw) : {};
-            } catch (e) {
-                console.error('데이터 불러오기 오류:', e);
-                return {};
-            }
-        }
-
-        let diaryData = loadAllData();
-
-        function saveAllData() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(diaryData));
-                showSaveIndicator();
-            } catch (e) {
-                console.error('데이터 저장 오류:', e);
-            }
-        }
-
-        let saveTimer;
-        function showSaveIndicator() {
-            const el = document.getElementById('saveStatus');
-            if (!el) return;
-            el.style.opacity = '1';
-            clearTimeout(saveTimer);
-            saveTimer = setTimeout(() => {
-                el.style.opacity = '0';
-            }, 1500);
-        }
-
-        function formatDateKey(date) {
-            const y = date.getFullYear();
-            const m = String(date.getMonth() + 1).padStart(2, '0');
-            const d = String(date.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
-
-        function formatHourLabel(hour) {
-            const h = hour === 24 ? 0 : hour;
-            return `${String(h).padStart(2, '0')}:00`;
-        }
-
-        function formatKoreanHour(hour) {
-            if (hour === 24) return '자정';
-            if (hour === 12) return '낮 12시';
-            if (hour < 12) return `오전 ${hour}시`;
-            return `오후 ${hour - 12}시`;
-        }
-
-        function getDayData(dateKey) {
-            if (!diaryData[dateKey]) {
-                diaryData[dateKey] = {
-                    slots: {},
-                    notepad: ''
-                };
-            }
-            if (!diaryData[dateKey].slots || typeof diaryData[dateKey].slots !== 'object') {
-                diaryData[dateKey].slots = {};
-            }
-            if (typeof diaryData[dateKey].notepad !== 'string') {
-                diaryData[dateKey].notepad = '';
-            }
-            return diaryData[dateKey];
-        }
-
-        function hasRecord(dateKey) {
-            const day = diaryData[dateKey];
-            if (!day) return false;
-            if (day.notepad && day.notepad.trim() !== '') return true;
-            return Object.values(day.slots || {}).some(text => typeof text === 'string' && text.trim() !== '');
-        }
-
-        function escapeHtml(str) {
-            return str
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        // ===== DOM 참조 =====
-        const diaryPageEl = document.getElementById('diaryPage');
-        const pageDayNumEl = document.getElementById('pageDayNum');
-        const pageYearMonthEl = document.getElementById('pageYearMonth');
-        const pageWeekdayEl = document.getElementById('pageWeekday');
-        const headerMonthLabelEl = document.getElementById('headerMonthLabel');
-        const pageFooterCountEl = document.getElementById('pageFooterCount');
-        const timelineContainerEl = document.getElementById('timelineContainer');
-        const timelineListEl = document.getElementById('timelineList');
-        const notepadContainerEl = document.getElementById('notepadContainer');
-        const freeNotepadTextareaEl = document.getElementById('freeNotepadTextarea');
-        const notepadToggleBtnEl = document.getElementById('notepadToggleBtn');
-        const notepadToggleLabelEl = document.getElementById('notepadToggleLabel');
-        const modeHintBadgeEl = document.getElementById('modeHintBadge');
-
-        function applyModeUI() {
-            if (isNotepadMode) {
-                timelineContainerEl.classList.add('hidden');
-                notepadContainerEl.classList.remove('hidden');
-
-                notepadToggleBtnEl.classList.remove('bg-paper-card', 'border-paper-line', 'text-paper-muted');
-                notepadToggleBtnEl.classList.add('bg-paper-accent', 'border-paper-accent', 'text-white', 'shadow-sm');
-                notepadToggleLabelEl.textContent = '일정표';
-                modeHintBadgeEl.textContent = '메모장 모드';
-            } else {
-                notepadContainerEl.classList.add('hidden');
-                timelineContainerEl.classList.remove('hidden');
-
-                notepadToggleBtnEl.classList.remove('bg-paper-accent', 'border-paper-accent', 'text-white', 'shadow-sm');
-                notepadToggleBtnEl.classList.add('bg-paper-card', 'border-paper-line', 'text-paper-muted');
-                notepadToggleLabelEl.textContent = '메모장';
-                modeHintBadgeEl.textContent = '일정표 모드';
-            }
-        }
-
-        function adjustNotepadHeight() {
-            freeNotepadTextareaEl.style.height = 'auto';
-            const minH = Math.max(460, notepadContainerEl.clientHeight - 32);
-            freeNotepadTextareaEl.style.height = Math.max(minH, freeNotepadTextareaEl.scrollHeight) + 'px';
-        }
-
-        function renderPage() {
-            const y = currentDate.getFullYear();
-            const m = currentDate.getMonth() + 1;
-            const d = currentDate.getDate();
-            const w = WEEKDAYS[currentDate.getDay()];
-            const dateKey = formatDateKey(currentDate);
-            const dayData = getDayData(dateKey);
-
-            headerMonthLabelEl.textContent = `${y}년 ${m}월`;
-            pageDayNumEl.textContent = String(d).padStart(2, '0');
-            pageYearMonthEl.textContent = `${y}. ${String(m).padStart(2, '0')}`;
-            pageWeekdayEl.textContent = w;
-            pageFooterCountEl.textContent = `- ${d} -`;
-
-            if (currentDate.getDay() === 0) {
-                pageWeekdayEl.className = 'font-serif text-sm sm:text-base font-bold text-rose-500';
-            } else if (currentDate.getDay() === 6) {
-                pageWeekdayEl.className = 'font-serif text-sm sm:text-base font-bold text-blue-500';
-            } else {
-                pageWeekdayEl.className = 'font-serif text-sm sm:text-base font-bold text-paper-accent';
-            }
-
-            freeNotepadTextareaEl.value = dayData.notepad || '';
-
-            // 시간대별 타임테이블 렌더링
-            timelineListEl.innerHTML = '';
-            const now = new Date();
-            const isToday = formatDateKey(now) === dateKey;
-            const currentHour = now.getHours();
-
-            for (let hour = START_HOUR; hour <= END_HOUR; hour++) {
-                const slotText = dayData.slots[hour] || '';
-                const hasMemo = slotText.trim().length > 0;
-                const isNowHour = isToday && currentHour === hour;
-
-                const row = document.createElement('button');
-                row.type = 'button';
-                row.className = `w-full text-left flex items-start gap-3 py-2.5 px-2.5 sm:px-3 rounded-lg transition group ${
-                    hasMemo
-                        ? 'bg-paper-highlight/80 hover:bg-paper-highlight my-0.5'
-                        : 'hover:bg-paper-bg/70'
-                } ${isNowHour && !hasMemo ? 'bg-paper-accentLight/40' : ''}`;
-
-                row.onclick = () => openMemoModal(hour);
-
-                const timeCol = document.createElement('div');
-                timeCol.className = 'w-14 shrink-0 flex flex-col items-start pt-0.5';
-                timeCol.innerHTML = `
-                    <span class="text-xs font-medium ${isNowHour ? 'text-paper-accent font-bold' : 'text-paper-muted'}">${formatHourLabel(hour)}</span>
-                    <span class="text-[9px] text-paper-muted/70">${formatKoreanHour(hour)}</span>
-                `;
-
-                const contentCol = document.createElement('div');
-                contentCol.className = 'flex-1 min-w-0 flex items-start justify-between gap-2 pt-0.5';
-
-                if (hasMemo) {
-                    contentCol.innerHTML = `
-                        <p class="text-sm text-paper-ink font-serif whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(slotText)}</p>
-                        <span class="w-2 h-2 rounded-full bg-paper-accent shrink-0 mt-1.5" title="메모 있음"></span>
-                    `;
-                } else {
-                    contentCol.innerHTML = `
-                        <span class="text-xs text-paper-muted/40 group-hover:text-paper-muted/80 transition italic">터치하여 메모 작성...</span>
-                    `;
-                }
-
-                row.appendChild(timeCol);
-                row.appendChild(contentCol);
-                timelineListEl.appendChild(row);
-            }
-
-            applyModeUI();
-            if (isNotepadMode) {
-                requestAnimationFrame(adjustNotepadHeight);
-            }
-        }
-
-        // ===== 3D 페이지 넘김 =====
-        function turnPage(direction, targetDate = null) {
-            if (isAnimating) return;
-            isAnimating = true;
-
-            const exitClass = direction === 'next' ? 'page-exit-next' : 'page-exit-prev';
-            const enterClass = direction === 'next' ? 'page-enter-next' : 'page-enter-prev';
-
-            diaryPageEl.classList.add(exitClass);
-
-            setTimeout(() => {
-                if (targetDate) {
-                    currentDate = new Date(targetDate);
-                } else {
-                    currentDate.setDate(currentDate.getDate() + (direction === 'next' ? 1 : -1));
-                }
-                renderPage();
-
-                diaryPageEl.style.transition = 'none';
-                diaryPageEl.classList.remove(exitClass);
-                diaryPageEl.classList.add(enterClass);
-
-                void diaryPageEl.offsetWidth;
-
-                diaryPageEl.style.transition = '';
-                diaryPageEl.classList.remove(enterClass);
-
-                setTimeout(() => {
-                    isAnimating = false;
-                }, 480);
-            }, 260);
-        }
-
-        // ===== 기본 버튼 이벤트 =====
-        document.getElementById('prevDayBtn').addEventListener('click', () => turnPage('prev'));
-        document.getElementById('nextDayBtn').addEventListener('click', () => turnPage('next'));
-        document.getElementById('cornerCurlBtn').addEventListener('click', () => turnPage('next'));
-
-        notepadToggleBtnEl.addEventListener('click', () => {
-            isNotepadMode = !isNotepadMode;
-            applyModeUI();
-            if (isNotepadMode) {
-                requestAnimationFrame(() => {
-                    adjustNotepadHeight();
-                    freeNotepadTextareaEl.focus();
-                });
-            }
-        });
-
-        notepadContainerEl.addEventListener('click', (e) => {
-            if (e.target !== freeNotepadTextareaEl) {
-                freeNotepadTextareaEl.focus();
-            }
-        });
-
-        freeNotepadTextareaEl.addEventListener('input', (e) => {
-            const key = formatDateKey(currentDate);
-            getDayData(key).notepad = e.target.value;
-            saveAllData();
-            adjustNotepadHeight();
-        });
-
-        document.getElementById('prevMonthBtn').addEventListener('click', () => {
-            const target = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, currentDate.getDate());
-            turnPage('prev', target);
-        });
-        document.getElementById('nextMonthBtn').addEventListener('click', () => {
-            const target = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, currentDate.getDate());
-            turnPage('next', target);
-        });
-        document.getElementById('todayBtn').addEventListener('click', () => {
-            const today = new Date();
-            const dir = today >= currentDate ? 'next' : 'prev';
-            if (formatDateKey(today) !== formatDateKey(currentDate)) {
-                turnPage(dir, today);
-            }
-        });
-
-        // ===== 스와이프 페이지 넘김 =====
-        let touchStartX = 0;
-        let touchStartY = 0;
-
-        diaryPageEl.addEventListener('touchstart', (e) => {
-            touchStartX = e.changedTouches[0].screenX;
-            touchStartY = e.changedTouches[0].screenY;
-        }, { passive: true });
-
-        diaryPageEl.addEventListener('touchend', (e) => {
-            const diffX = e.changedTouches[0].screenX - touchStartX;
-            const diffY = e.changedTouches[0].screenY - touchStartY;
-            if (Math.abs(diffX) > 65 && Math.abs(diffX) > Math.abs(diffY) * 1.5) {
-                if (diffX < 0) turnPage('next');
-                else turnPage('prev');
-            }
-        }, { passive: true });
-
-        // ===== 시간대 메모 모달 =====
-        const memoModalEl = document.getElementById('memoModal');
-        const memoTextareaEl = document.getElementById('memoTextarea');
-        const modalTimeBadgeEl = document.getElementById('modalTimeBadge');
-        const modalDateTextEl = document.getElementById('modalDateText');
-        const deleteMemoBtnEl = document.getElementById('deleteMemoBtn');
-
-        function openMemoModal(hour) {
-            activeEditHour = hour;
-            const key = formatDateKey(currentDate);
-            const dayData = getDayData(key);
-            const existing = dayData.slots[hour] || '';
-
-            modalTimeBadgeEl.textContent = `${formatHourLabel(hour)} (${formatKoreanHour(hour)})`;
-            modalDateTextEl.textContent = `${currentDate.getMonth() + 1}월 ${currentDate.getDate()}일 ${WEEKDAYS[currentDate.getDay()]}`;
-            memoTextareaEl.value = existing;
-
-            if (existing.trim().length > 0) {
-                deleteMemoBtnEl.classList.remove('hidden');
-            } else {
-                deleteMemoBtnEl.classList.add('hidden');
-            }
-
-            memoModalEl.classList.remove('modal-hidden');
-            setTimeout(() => memoTextareaEl.focus(), 100);
-        }
-
-        function closeMemoModal() {
-            memoModalEl.classList.add('modal-hidden');
-            activeEditHour = null;
-        }
-
-        document.getElementById('closeModalBtn').addEventListener('click', closeMemoModal);
-        document.getElementById('cancelMemoBtn').addEventListener('click', closeMemoModal);
-        memoModalEl.addEventListener('click', (e) => {
-            if (e.target === memoModalEl) closeMemoModal();
-        });
-
-        document.getElementById('saveMemoBtn').addEventListener('click', () => {
-            if (activeEditHour === null) return;
-            const key = formatDateKey(currentDate);
-            const dayData = getDayData(key);
-            const text = memoTextareaEl.value.trim();
-
-            if (text) {
-                dayData.slots[activeEditHour] = text;
-            } else {
-                delete dayData.slots[activeEditHour];
-            }
-            saveAllData();
-            renderPage();
-            closeMemoModal();
-        });
-
-        deleteMemoBtnEl.addEventListener('click', () => {
-            if (activeEditHour === null) return;
-            const key = formatDateKey(currentDate);
-            const dayData = getDayData(key);
-            delete dayData.slots[activeEditHour];
-            saveAllData();
-            renderPage();
-            closeMemoModal();
-        });
-
-        // ===== 달력 팝업 =====
-        const calendarPopupEl = document.getElementById('calendarPopup');
-        const calMonthTitleEl = document.getElementById('calMonthTitle');
-        const calGridEl = document.getElementById('calGrid');
-
-        function renderCalendar() {
-            const y = calendarViewDate.getFullYear();
-            const m = calendarViewDate.getMonth();
-            calMonthTitleEl.textContent = `${y}년 ${m + 1}월`;
-            calGridEl.innerHTML = '';
-
-            const firstDay = new Date(y, m, 1).getDay();
-            const lastDate = new Date(y, m + 1, 0).getDate();
-            const todayKey = formatDateKey(new Date());
-            const selectedKey = formatDateKey(currentDate);
-
-            for (let i = 0; i < firstDay; i++) {
-                calGridEl.appendChild(document.createElement('div'));
-            }
-
-            for (let d = 1; d <= lastDate; d++) {
-                const cellDate = new Date(y, m, d);
-                const cellKey = formatDateKey(cellDate);
-                const btn = document.createElement('button');
-                btn.type = 'button';
-
-                const isSelected = cellKey === selectedKey;
-                const isToday = cellKey === todayKey;
-                const recorded = hasRecord(cellKey);
-
-                btn.className = `relative h-9 rounded-xl flex flex-col items-center justify-center transition ${
-                    isSelected
-                        ? 'bg-paper-accent text-white font-bold shadow-sm'
-                        : isToday
-                            ? 'bg-paper-accentLight text-paper-accent font-bold'
-                            : 'hover:bg-paper-bg text-paper-ink'
-                }`;
-
-                btn.innerHTML = `
-                    <span>${d}</span>
-                    ${recorded ? `<span class="w-1 h-1 rounded-full ${isSelected ? 'bg-white' : 'bg-paper-accent'} absolute bottom-1"></span>` : ''}
-                `;
-
-                btn.onclick = () => {
-                    calendarPopupEl.classList.add('modal-hidden');
-                    if (cellKey !== selectedKey) {
-                        const dir = cellDate >= currentDate ? 'next' : 'prev';
-                        turnPage(dir, cellDate);
-                    }
-                };
-
-                calGridEl.appendChild(btn);
-            }
-        }
-
-        document.getElementById('calendarToggleBtn').addEventListener('click', () => {
-            calendarViewDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
-            renderCalendar();
-            calendarPopupEl.classList.remove('modal-hidden');
-        });
-        document.getElementById('closeCalendarBtn').addEventListener('click', () => calendarPopupEl.classList.add('modal-hidden'));
-        calendarPopupEl.addEventListener('click', (e) => {
-            if (e.target === calendarPopupEl) calendarPopupEl.classList.add('modal-hidden');
-        });
-
-        document.getElementById('calPrevMonth').addEventListener('click', () => {
-            calendarViewDate.setMonth(calendarViewDate.getMonth() - 1);
-            renderCalendar();
-        });
-        document.getElementById('calNextMonth').addEventListener('click', () => {
-            calendarViewDate.setMonth(calendarViewDate.getMonth() + 1);
-            renderCalendar();
-        });
-
-        // ===== 앞표지(Front Cover) 열기 / 닫기 =====
-        const diaryCoverEl = document.getElementById('diaryCover');
-        const coverYearLabelEl = document.getElementById('coverYearLabel');
-        const closeCoverBtnEl = document.getElementById('closeCoverBtn');
-
-        coverYearLabelEl.textContent = new Date().getFullYear();
-
-        function openDiaryCover() {
-            currentDate = new Date();
-            renderPage();
-            diaryCoverEl.classList.add('cover-opened');
-        }
-
-        function closeDiaryCover() {
-            diaryCoverEl.classList.remove('cover-opened');
-        }
-
-        diaryCoverEl.addEventListener('click', openDiaryCover);
-        diaryCoverEl.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                openDiaryCover();
-            }
-        });
-        closeCoverBtnEl.addEventListener('click', closeDiaryCover);
-
-        // 페이지 상단 날짜 옆 빈 공간 터치/클릭 시 앞표지로 돌아가기
-        const pageHeaderAreaEl = document.getElementById('pageHeaderArea');
-        pageHeaderAreaEl.addEventListener('click', (e) => {
-            const interactiveTarget = e.target.closest('button, input, #pageDayNum, #pageYearMonth, #pageWeekday, #notepadToggleBtn');
-            if (interactiveTarget) return;
-            closeDiaryCover();
-        });
-
-        // ===== 백업(내보내기) 및 복원(가져오기) =====
-        const backupBtnEl = document.getElementById('backupBtn');
-        const restoreBtnEl = document.getElementById('restoreBtn');
-        const restoreFileInputEl = document.getElementById('restoreFileInput');
-        const backupModalEl = document.getElementById('backupModal');
-        const backupModalTitleEl = document.getElementById('backupModalTitle');
-        const backupModalDescEl = document.getElementById('backupModalDesc');
-        const backupModalCancelBtnEl = document.getElementById('backupModalCancelBtn');
-        const backupModalConfirmBtnEl = document.getElementById('backupModalConfirmBtn');
-
-        let pendingRestoreData = null;
-
-        function showBackupNotice(title, message) {
-            pendingRestoreData = null;
-            backupModalTitleEl.textContent = title;
-            backupModalDescEl.textContent = message;
-            backupModalCancelBtnEl.classList.add('hidden');
-            backupModalConfirmBtnEl.textContent = '확인';
-            backupModalEl.classList.remove('modal-hidden');
-        }
-
-        function showRestoreConfirm(title, message, parsedData) {
-            pendingRestoreData = parsedData;
-            backupModalTitleEl.textContent = title;
-            backupModalDescEl.textContent = message;
-            backupModalCancelBtnEl.classList.remove('hidden');
-            backupModalCancelBtnEl.textContent = '취소';
-            backupModalConfirmBtnEl.textContent = '덮어쓰고 복원';
-            backupModalEl.classList.remove('modal-hidden');
-        }
-
-        function closeBackupModal() {
-            backupModalEl.classList.add('modal-hidden');
-            pendingRestoreData = null;
-        }
-
-        function exportDiaryBackup() {
-            try {
-                const payload = {
-                    app: 'paper-diary',
-                    version: 2,
-                    exportedAt: new Date().toISOString(),
-                    data: diaryData,
-                    events: eventNotes
-                };
-                const jsonStr = JSON.stringify(payload, null, 2);
-                const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const dateStamp = formatDateKey(new Date());
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `my-diary-backup-${dateStamp}.json`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-                showBackupNotice('백업 완료', `my-diary-backup-${dateStamp}.json 파일이 다운로드되었습니다. (다이어리 + 경조사 내역 ${eventNotes.length}건 포함)`);
-            } catch (err) {
-                console.error('백업 내보내기 오류:', err);
-                showBackupNotice('백업 실패', '백업 파일을 생성하는 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.');
-            }
-        }
-
-        function normalizeImportedData(rawJson) {
-            if (!rawJson || typeof rawJson !== 'object' || Array.isArray(rawJson)) {
-                return null;
-            }
-            const source = (rawJson.data && typeof rawJson.data === 'object' && !Array.isArray(rawJson.data))
-                ? rawJson.data
-                : rawJson;
-
-            const normalized = {};
-            const dateKeyRegex = /^\d{4}-\d{2}-\d{2}$/;
-
-            for (const [key, value] of Object.entries(source)) {
-                if (!dateKeyRegex.test(key) || !value || typeof value !== 'object' || Array.isArray(value)) {
-                    continue;
-                }
-                const cleanSlots = {};
-                if (value.slots && typeof value.slots === 'object' && !Array.isArray(value.slots)) {
-                    for (const [hourKey, textVal] of Object.entries(value.slots)) {
-                        const hourNum = Number(hourKey);
-                        if (Number.isInteger(hourNum) && hourNum >= START_HOUR && hourNum <= END_HOUR && typeof textVal === 'string' && textVal.trim() !== '') {
-                            cleanSlots[hourNum] = textVal;
-                        }
-                    }
-                }
-                const cleanNotepad = typeof value.notepad === 'string' ? value.notepad : '';
-                if (cleanNotepad.trim() !== '' || Object.keys(cleanSlots).length > 0) {
-                    normalized[key] = {
-                        slots: cleanSlots,
-                        notepad: cleanNotepad
-                    };
-                }
-            }
-            return normalized;
-        }
-
-        function normalizeImportedEvents(rawJson) {
-            if (!rawJson || typeof rawJson !== 'object' || Array.isArray(rawJson)) {
-                return null;
-            }
-            if (!Array.isArray(rawJson.events)) {
-                return null;
-            }
-            return rawJson.events
-                .filter((item) => item && typeof item === 'object' && item.name)
-                .map((item) => ({
-                    id: item.id || (Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
-                    date: typeof item.date === 'string' ? item.date : formatDateKey(new Date()),
-                    type: item.type === 'recv' ? 'recv' : 'sent',
-                    name: String(item.name).trim(),
-                    category: typeof item.category === 'string' ? item.category : '기타',
-                    amount: Number(item.amount) || 0,
-                    memo: typeof item.memo === 'string' ? item.memo.trim() : ''
-                }));
-        }
-
-        let pendingRestoreEvents = null;
-
-        backupBtnEl.addEventListener('click', exportDiaryBackup);
-
-        restoreBtnEl.addEventListener('click', () => {
-            restoreFileInputEl.value = '';
-            restoreFileInputEl.click();
-        });
-
-        restoreFileInputEl.addEventListener('change', (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                try {
-                    const parsed = JSON.parse(String(ev.target.result || ''));
-                    const cleanData = normalizeImportedData(parsed);
-                    if (!cleanData) {
-                        showBackupNotice('파일 형식 오류', '올바른 다이어리 백업(.json) 파일이 아닙니다.');
-                        return;
-                    }
-                    const cleanEvents = normalizeImportedEvents(parsed);
-                    pendingRestoreEvents = cleanEvents;
-                    const dayCount = Object.keys(cleanData).length;
-                    const evMsg = cleanEvents ? ` · 경조사 ${cleanEvents.length}건` : '';
-                    showRestoreConfirm(
-                        '기록 복원 확인',
-                        `선택한 파일에서 ${dayCount}일치의 기록${evMsg}을 찾았습니다. 현재 기기에 저장된 내용을 백업 내용으로 덮어쓸까요?`,
-                        cleanData
-                    );
-                } catch (err) {
-                    console.error('백업 파일 파싱 오류:', err);
-                    showBackupNotice('읽기 실패', '백업 파일을 읽을 수 없습니다. 파일이 손상되지 않았는지 확인해 주세요.');
-                }
-            };
-            reader.onerror = () => {
-                showBackupNotice('읽기 오류', '파일을 불러오는 중 오류가 발생했습니다.');
-            };
-            reader.readAsText(file, 'utf-8');
-        });
-
-        backupModalCancelBtnEl.addEventListener('click', closeBackupModal);
-        backupModalEl.addEventListener('click', (e) => {
-            if (e.target === backupModalEl) closeBackupModal();
-        });
-
-        backupModalConfirmBtnEl.addEventListener('click', () => {
-            if (pendingRestoreData) {
-                diaryData = pendingRestoreData;
-                saveAllData();
-                renderPage();
-                if (pendingRestoreEvents !== null) {
-                    eventNotes = pendingRestoreEvents;
-                    saveEventNotes();
-                    renderEventNotes();
-                    pendingRestoreEvents = null;
-                }
-                if (!calendarPopupEl.classList.contains('modal-hidden')) {
-                    renderCalendar();
-                }
-                closeBackupModal();
-                showBackupNotice('복원 완료', '백업된 다이어리 및 경조사 기록이 정상적으로 복원되었습니다.');
-            } else {
-                closeBackupModal();
-            }
-        });
-
-        // 초기 실행
-        renderPage();
-
-        // ===== 기록 검색 기능 =====
-        const searchBtnEl = document.getElementById('searchBtn');
-        const searchModalEl = document.getElementById('searchModal');
-        const closeSearchBtnEl = document.getElementById('closeSearchBtn');
-        const searchInputEl = document.getElementById('searchInput');
-        const clearSearchBtnEl = document.getElementById('clearSearchBtn');
-        const searchCountTextEl = document.getElementById('searchCountText');
-        const searchResultsListEl = document.getElementById('searchResultsList');
-
-        function highlightKeyword(text, keyword) {
-            const safeText = escapeHtml(text);
-            if (!keyword) return safeText;
-            const escapedKw = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const regex = new RegExp(`(${escapedKw})`, 'gi');
-            return safeText.replace(regex, '<mark class="bg-paper-accentLight text-paper-ink font-semibold rounded px-0.5">$1</mark>');
-        }
-
-        function performSearch() {
-            const query = searchInputEl.value.trim();
-            clearSearchBtnEl.classList.toggle('hidden', query.length === 0);
-
-            if (!query) {
-                searchCountTextEl.textContent = '일정표와 메모장의 모든 기록을 검색합니다.';
-                searchResultsListEl.innerHTML = '<p class="text-xs text-paper-muted/70 text-center py-8">검색어를 입력하면 결과가 여기에 표시됩니다.</p>';
-                return;
-            }
-
-            const qLower = query.toLowerCase();
-            const matches = [];
-            const sortedKeys = Object.keys(diaryData).sort((a, b) => b.localeCompare(a));
-
-            for (const dateKey of sortedKeys) {
-                const day = diaryData[dateKey];
-                if (!day) continue;
-
-                // 1) 시간대별 일정표 검색
-                if (day.slots && typeof day.slots === 'object') {
-                    const hours = Object.keys(day.slots).map(Number).sort((a, b) => a - b);
-                    for (const h of hours) {
-                        const text = String(day.slots[h] || '');
-                        if (text.toLowerCase().includes(qLower)) {
-                            matches.push({
-                                dateKey,
-                                type: 'slot',
-                                label: `${formatHourLabel(h)} 일정`,
-                                text
-                            });
-                        }
-                    }
-                }
-
-                // 2) 자유 메모장 검색
-                if (typeof day.notepad === 'string' && day.notepad.toLowerCase().includes(qLower)) {
-                    matches.push({
-                        dateKey,
-                        type: 'notepad',
-                        label: '메모장',
-                        text: day.notepad
-                    });
-                }
-            }
-
-            searchCountTextEl.textContent = `검색 결과 ${matches.length}건`;
-
-            if (matches.length === 0) {
-                searchResultsListEl.innerHTML = `<p class="text-xs text-paper-muted/70 text-center py-8">'${escapeHtml(query)}'에 대한 기록이 없습니다.</p>`;
-                return;
-            }
-
-            searchResultsListEl.innerHTML = '';
-            for (const item of matches) {
-                const [y, m, d] = item.dateKey.split('-').map(Number);
-                const targetDate = new Date(y, m - 1, d);
-                const dateLabel = `${y}.${String(m).padStart(2, '0')}.${String(d).padStart(2, '0')} (${WEEKDAYS[targetDate.getDay()].slice(0, 1)})`;
-
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'w-full text-left p-3 rounded-xl bg-paper-bg/60 hover:bg-paper-highlight/70 border border-paper-line/80 transition active:scale-[0.99]';
-                btn.innerHTML = `
-                    <div class="flex items-center justify-between gap-2 mb-1">
-                        <span class="font-serif font-bold text-xs text-paper-ink">${dateLabel}</span>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${item.type === 'notepad' ? 'bg-paper-accent text-white' : 'bg-paper-accentLight text-paper-accent'}">${item.label}</span>
-                    </div>
-                    <p class="text-xs text-paper-muted line-clamp-2 leading-relaxed font-serif">${highlightKeyword(item.text, query)}</p>
-                `;
-
-                btn.onclick = () => {
-                    closeSearchModal();
-                    if (diaryCoverEl && !diaryCoverEl.classList.contains('cover-opened')) {
-                        diaryCoverEl.classList.add('cover-opened');
-                    }
-                    isNotepadMode = (item.type === 'notepad');
-                    const dir = targetDate >= currentDate ? 'next' : 'prev';
-                    if (formatDateKey(targetDate) === formatDateKey(currentDate)) {
-                        renderPage();
-                    } else {
-                        turnPage(dir, targetDate);
-                    }
-                };
-
-                searchResultsListEl.appendChild(btn);
-            }
-        }
-
-        function openSearchModal() {
-            searchModalEl.classList.remove('modal-hidden');
-            setTimeout(() => searchInputEl.focus(), 80);
-            performSearch();
-        }
-
-        function closeSearchModal() {
-            searchModalEl.classList.add('modal-hidden');
-        }
-
-        searchBtnEl.addEventListener('click', openSearchModal);
-        closeSearchBtnEl.addEventListener('click', closeSearchModal);
-        searchModalEl.addEventListener('click', (e) => {
-            if (e.target === searchModalEl) closeSearchModal();
-        });
-        searchInputEl.addEventListener('input', performSearch);
-        clearSearchBtnEl.addEventListener('click', () => {
-            searchInputEl.value = '';
-            performSearch();
-            searchInputEl.focus();
-        });
-
-        // ===== 경조사 노트 (event note) 기능 =====
-        const EVENT_STORAGE_KEY = 'paper_diary_events_v1';
-        const eventNoteBtnEl = document.getElementById('eventNoteBtn');
-        const eventNoteModalEl = document.getElementById('eventNoteModal');
-        const closeEventNoteBtnEl = document.getElementById('closeEventNoteBtn');
-        const eventNoteFormEl = document.getElementById('eventNoteForm');
-        const evDateEl = document.getElementById('evDate');
-        const evTypeEl = document.getElementById('evType');
-        const evNameEl = document.getElementById('evName');
-        const evCategoryEl = document.getElementById('evCategory');
-        const evAmountEl = document.getElementById('evAmount');
-        const evMemoEl = document.getElementById('evMemo');
-        const evSubmitBtnEl = document.getElementById('evSubmitBtn');
-        const evDeleteEditBtnEl = document.getElementById('evDeleteEditBtn');
-        const evCancelEditBtnEl = document.getElementById('evCancelEditBtn');
-        const evSearchInputEl = document.getElementById('evSearchInput');
-        const evFilterTypeEl = document.getElementById('evFilterType');
-        const eventNoteListEl = document.getElementById('eventNoteList');
-        const eventSentTotalEl = document.getElementById('eventSentTotal');
-        const eventRecvTotalEl = document.getElementById('eventRecvTotal');
-
-        let eventNotes = [];
-        let editingEventId = null;
-
-        function loadEventNotes() {
-            try {
-                const raw = localStorage.getItem(EVENT_STORAGE_KEY);
-                const parsed = raw ? JSON.parse(raw) : [];
-                eventNotes = Array.isArray(parsed) ? parsed : [];
-            } catch (e) {
-                console.error('경조사 데이터 불러오기 오류:', e);
-                eventNotes = [];
-            }
-        }
-
-        function saveEventNotes() {
-            try {
-                localStorage.setItem(EVENT_STORAGE_KEY, JSON.stringify(eventNotes));
-            } catch (e) {
-                console.error('경조사 데이터 저장 오류:', e);
-            }
-        }
-
-        loadEventNotes();
-
-        function resetEventForm() {
-            editingEventId = null;
-            evDateEl.value = formatDateKey(currentDate);
-            evTypeEl.value = 'sent';
-            evNameEl.value = '';
-            evCategoryEl.value = '결혼';
-            evAmountEl.value = '';
-            evMemoEl.value = '';
-            evSubmitBtnEl.textContent = '저장';
-            evDeleteEditBtnEl.classList.add('hidden');
-            evCancelEditBtnEl.classList.add('hidden');
-        }
-
-        function startEditEvent(item) {
-            editingEventId = item.id;
-            evDateEl.value = item.date || formatDateKey(new Date());
-            evTypeEl.value = item.type || 'sent';
-            evNameEl.value = item.name || '';
-            evCategoryEl.value = item.category || '기타';
-            evAmountEl.value = item.amount ?? '';
-            evMemoEl.value = item.memo || '';
-            evSubmitBtnEl.textContent = '수정';
-            evDeleteEditBtnEl.classList.remove('hidden');
-            evCancelEditBtnEl.classList.remove('hidden');
-            evNameEl.focus();
-            evNameEl.select();
-            renderEventNotes();
-        }
-
-        function renderEventNotes() {
-            let sentTotal = 0;
-            let recvTotal = 0;
-            for (const item of eventNotes) {
-                const amt = Number(item.amount) || 0;
-                if (item.type === 'sent') sentTotal += amt;
-                else recvTotal += amt;
-            }
-            eventSentTotalEl.textContent = `${sentTotal.toLocaleString()}원`;
-            eventRecvTotalEl.textContent = `${recvTotal.toLocaleString()}원`;
-
-            const query = evSearchInputEl.value.trim().toLowerCase();
-            const filterType = evFilterTypeEl.value;
-
-            const filtered = eventNotes
-                .filter((item) => {
-                    if (filterType !== 'all' && item.type !== filterType) return false;
-                    if (!query) return true;
-                    const hay = `${item.name || ''} ${item.category || ''} ${item.memo || ''} ${item.date || ''}`.toLowerCase();
-                    return hay.includes(query);
-                })
-                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
-            eventNoteListEl.innerHTML = '';
-            if (filtered.length === 0) {
-                eventNoteListEl.innerHTML = '<p class="text-xs text-paper-muted/70 text-center py-6">등록된 경조사 내역이 없습니다.</p>';
-                return;
-            }
-
-            for (const item of filtered) {
-                const isSent = item.type === 'sent';
-                const isEditing = editingEventId === item.id;
-                const row = document.createElement('div');
-                row.className = `flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ${
-                    isEditing ? 'bg-cyan-50 border-cyan-400 ring-1 ring-cyan-300' : 'bg-white border-paper-line/80 shadow-xs'
-                }`;
-                row.innerHTML = `
-                    <div data-edit-area class="min-w-0 flex-1 cursor-pointer active:opacity-75" title="터치하여 수정">
-                        <div class="flex items-center gap-1.5 mb-0.5">
-                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isSent ? 'bg-rose-100 text-rose-600' : 'bg-sky-100 text-sky-700'}">${isSent ? '보냄' : '받음'}</span>
-                            <span class="font-bold text-xs text-paper-ink truncate">${escapeHtml(item.name)}</span>
-                            <span class="text-[10px] text-paper-muted">· ${escapeHtml(item.category)}</span>
-                        </div>
-                        <div class="text-[10px] text-paper-muted truncate">${escapeHtml(item.date)}${item.memo ? ' · ' + escapeHtml(item.memo) : ''}</div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <span data-edit-area class="text-xs font-bold cursor-pointer ${isSent ? 'text-rose-600' : 'text-sky-700'}">${Number(item.amount).toLocaleString()}원</span>
-                    </div>
-                `;
-                row.querySelectorAll('[data-edit-area]').forEach((el) => {
-                    el.addEventListener('click', () => startEditEvent(item));
-                });
-                eventNoteListEl.appendChild(row);
-            }
-        }
-
-        function openEventNoteModal() {
-            resetEventForm();
-            eventNoteModalEl.classList.remove('modal-hidden');
-            renderEventNotes();
-        }
-
-        function closeEventNoteModal() {
-            eventNoteModalEl.classList.add('modal-hidden');
-        }
-
-        eventNoteBtnEl.addEventListener('click', openEventNoteModal);
-        closeEventNoteBtnEl.addEventListener('click', closeEventNoteModal);
-        evDeleteEditBtnEl.addEventListener('click', () => {
-            if (!editingEventId) return;
-            eventNotes = eventNotes.filter((e) => e.id !== editingEventId);
-            saveEventNotes();
-            resetEventForm();
-            renderEventNotes();
-        });
-        evCancelEditBtnEl.addEventListener('click', () => {
-            resetEventForm();
-            renderEventNotes();
-        });
-        eventNoteModalEl.addEventListener('click', (e) => {
-            if (e.target === eventNoteModalEl) closeEventNoteModal();
-        });
-
-        eventNoteFormEl.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const payload = {
-                date: evDateEl.value || formatDateKey(new Date()),
-                type: evTypeEl.value,
-                name: evNameEl.value.trim(),
-                category: evCategoryEl.value,
-                amount: parseInt(evAmountEl.value, 10) || 0,
-                memo: evMemoEl.value.trim()
-            };
-            if (!payload.name) return;
-
-            if (editingEventId) {
-                const idx = eventNotes.findIndex((item) => item.id === editingEventId);
-                if (idx !== -1) {
-                    eventNotes[idx] = { ...eventNotes[idx], ...payload };
-                }
-            } else {
-                eventNotes.unshift({
-                    id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                    ...payload
-                });
-            }
-
-            saveEventNotes();
-            resetEventForm();
-            renderEventNotes();
-        });
-
-        evSearchInputEl.addEventListener('input', renderEventNotes);
-        evFilterTypeEl.addEventListener('change', renderEventNotes);
-    </script>
+<body>
+<style>
+#app{max-width:520px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:5px 4px 8px}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:30px;padding:0 10px;border-radius:30px;background:#f8fbfd;box-shadow:0 1px 4px #5b7f9c33;font-weight:700;font-size:12px;white-space:nowrap}
+.pill svg{color:var(--blue)}
+.nav .year{padding:0 9px;color:var(--sub)}
+.nav{display:flex;justify-content:center;gap:6px;align-items:center}
+.nav .round{width:34px;padding:0;font-size:19px;font-weight:300;color:var(--sub)}
+.nav #monthBtn{font-family:var(--serif);font-weight:400;font-size:13px;padding:0 16px}
+.tools{display:flex;gap:4px;margin-top:5px}
+.tools .pill{flex:1 1 auto;padding:0 4px;gap:3px;font-size:11px}.tools svg{width:12px;height:12px}
+.tools .teal{background:var(--teal);color:#fff}.tools .blue{background:var(--blue);color:#fff}
+.tools .teal svg{color:#fff}
+</style>
+<div id="app">
+<div class="nav">
+<button class="pill year" id="prevY" aria-label="이전 해">« 년</button>
+<button class="pill round" id="prevM" aria-label="이전 달">‹</button>
+<button class="pill" id="monthBtn"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M7 11h10"/></svg><span id="monthLabel"></span></button>
+<button class="pill round" id="nextM" aria-label="다음 달">›</button>
+<button class="pill year" id="nextY" aria-label="다음 해">년 »</button>
+</div>
+<div class="tools">
+<button class="pill" id="searchBtn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>검색</button>
+<button class="pill teal" id="eventBtn"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/></svg>경조사</button>
+<button class="pill" id="backupBtn"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>백업</button>
+<button class="pill" id="restoreBtn"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 20h14"/></svg>복원</button>
+<button class="pill" id="coverBtn"><svg viewBox="0 0 24 24"><path d="M3 5h6a3 3 0 0 1 3 3v11a3 3 0 0 0-3-2H3zM21 5h-6a3 3 0 0 0-3 3v11a3 3 0 0 1 3-2h6z"/></svg>표지</button>
+<button class="pill blue" id="todayBtn">오늘로 이동</button>
+</div>
+
+<style>
+.book{flex:1;min-height:0;position:relative;margin:7px 6px 3px 0}
+.book:before,.book:after{content:"";position:absolute;inset:5px -3px -2px 3px;border-radius:26px;background:#e6f0f8;border:1px solid #c3d8e8}
+.book:before{inset:10px -6px -4px 6px}
+.face{position:absolute;inset:0;z-index:1;border-radius:26px;overflow:hidden}
+#cover{width:100%;background:radial-gradient(#ffffff22 1.5px,transparent 1.5px) 0 0/18px 18px,linear-gradient(160deg,#afd0ea,#72aadb);border:1px solid #86aecd;color:#fff;box-shadow:inset 14px 0 24px -12px #3d6f9955}
+#cover .stitch{position:absolute;inset:26px;border:2px dashed #ffffffbb;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9% 0 7%}
+#cover .yr{font-family:var(--serif);font-size:21px;letter-spacing:.4em;padding-left:.4em}
+#cover .yr:before{content:"";display:block;width:64px;height:1px;background:#fff;margin:0 auto 12px;transform:translateX(-4px)}
+#cover h1{font:400 clamp(56px,21vw,96px)/1 var(--serif);text-shadow:0 4px 10px #3d6f9944;text-align:center}
+#cover h1+p{font-size:15px;letter-spacing:.35em;font-weight:300;text-align:center;margin-top:8px}
+#cover .hint{border:1px solid #ffffff88;background:#ffffff22;border-radius:30px;padding:9px 24px;font-weight:500;font-size:15px}
+#cover .ribbon{position:absolute;bottom:0;right:17%;width:32px;height:24px;background:#4a89c2}
+#page{background:#f7fafc;border:1px solid var(--line);display:flex;flex-direction:column;box-shadow:inset 14px 0 20px -14px #5b7f9c55}
+.head{padding:8px 18px 6px;border-bottom:1px solid var(--line)}
+.mode{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--sub)}
+#modeBtn{border:1px solid var(--line)}#modeBtn.on{background:var(--blue);color:var(--ink)}#modeBtn.on svg{color:var(--ink)}
+.date{display:flex;align-items:flex-end;gap:12px;margin-top:4px}
+.date b{font:400 38px/1 var(--serif)}
+.date span{font-size:11px;color:#5b6b7c;letter-spacing:.06em;line-height:1.5}
+.date strong{display:block;font:700 13px var(--serif);color:var(--blue)}
+#body{flex:1;min-height:0;overflow-y:auto;padding:2px 16px}
+.slot{display:flex;gap:10px;padding:4px 2px;border-bottom:1px solid var(--line);min-height:40px}
+.slot label{width:52px;flex:none;font-size:13px;font-weight:500;color:#5b6b7c;line-height:1.2}
+.slot label small{display:block;font-size:10px;font-weight:400;color:var(--sub)}
+.slot textarea{flex:1;border:0;background:none;resize:none;overflow:hidden;font-size:14px;line-height:20px;padding-top:5px;min-height:30px;outline:none}
+.slot textarea::placeholder{font-style:italic;color:#b8c2cc}
+#memo{width:100%;border:0;outline:none;resize:none;overflow:hidden;font:400 15px/30px var(--serif);min-height:100%;background:repeating-linear-gradient(transparent 0 29px,#b5cde0 29px 30px) local}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:2px 48px 2px 12px;border-top:1px solid var(--line);font-size:12px;position:relative}
+.foot button{padding:8px}.foot i{font-style:normal;font-family:var(--serif);color:var(--sub)}
+.foot:after{content:"";position:absolute;right:0;bottom:0;width:36px;height:36px;background:linear-gradient(135deg,#fff 50%,#d5e6f4 50%);border-radius:10px 0 0 0;box-shadow:-2px -2px 6px #5b7f9c22}
+</style>
+<div class="book">
+<button class="face" id="cover" aria-label="다이어리 열기">
+<span class="stitch"><span class="yr" id="coverYear"></span><span><h1>Diary</h1><p>DAILY RECORD</p></span><span class="hint">표지를 터치하여 열기</span></span>
+<span class="ribbon"></span>
+</button>
+<div class="face" id="page" hidden>
+<div class="head">
+<div class="mode"><button class="pill" id="modeBtn"><svg viewBox="0 0 24 24"><path d="M11 5H5v14h14v-6M18 3l3 3-9 9H9v-3z"/></svg><span></span></button><span id="modeName"></span></div>
+<div class="date"><b id="dNum"></b><span><span id="dYm"></span><strong id="dWk"></strong></span></div>
+</div>
+<div id="body"></div>
+<div class="foot"><button id="prevD">‹ 이전 날</button><i id="pageNo"></i><button id="nextD">다음 날 ›</button></div>
+</div>
+</div>
+</div>
+
+<style>
+.dim{position:fixed;inset:0;background:#2f3e5288;z-index:10;display:flex;align-items:center;justify-content:center;padding:14px}
+.sheet{background:#fff;border-radius:24px;width:100%;max-width:440px;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.sheet header{background:var(--cyan);color:#fff;display:flex;align-items:center;gap:8px;padding:16px 20px;font-weight:700;font-size:19px}
+.sheet header span{flex:1}.sheet header button{color:#fff;font-size:26px;line-height:1;padding:0 6px}
+.sheet main{overflow-y:auto;padding:18px}
+.sums{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sum{border-radius:16px;padding:14px;font-size:13px;font-weight:500}.sum b{display:block;font-size:21px;word-break:break-all}
+.out{color:#e11d48}.in{color:#03699b}.sum.out{background:#fdf0f0}.sum.in{background:#eff8fd}
+.big{width:100%;background:var(--cyan);color:#fff;font-weight:700;border-radius:16px;padding:14px;margin-top:14px;font-size:16px}
+.big.ghost{background:#eef2f6;color:var(--ink)}.big.red{background:#e11d48}
+.field{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;min-width:0;width:100%}
+.row{display:flex;gap:10px;margin-top:12px}
+.item{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;overflow-wrap:anywhere}
+.item div{display:flex;justify-content:space-between;gap:8px;font-weight:700}.item small{color:var(--sub);display:block}
+.empty{text-align:center;color:#94a3b4;padding:34px 0}
+.radios{display:flex;justify-content:space-around;font-weight:700;margin-bottom:8px}
+.fr{display:flex;align-items:center;gap:8px;margin-top:12px}
+.fr>label{width:68px;flex:none;font-weight:700;font-size:15px}
+.fr input,.fr select{flex:1;min-width:0;border:0;border-bottom:2px solid #c9d6e2;background:none;padding:9px 6px;outline-color:var(--cyan)}
+.fr select,.fr input[type=date]{border:0;background:#f0f3f8;border-radius:30px;text-align:center;padding:11px 14px}
+.pm{width:40px;height:40px;border-radius:50%;background:var(--cyan);color:#fff;font-size:20px;flex:none}.pm.minus{background:#e2e8ee;color:var(--ink)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.quick button{border:1px solid #22d3ee;color:#0e7490;border-radius:30px;padding:8px 0;font-weight:700;font-size:13px}
+.quick button:last-child{border-color:#cbd5e1;color:#475569}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:10px}
+.cal span{font-size:12px;color:var(--sub)}.cal button{aspect-ratio:1;border-radius:50%;position:relative}
+.cal button.has:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--cyan);bottom:5px;left:calc(50% - 2.5px)}
+.cal button.sel{background:var(--blue);color:#fff}.cal .su{color:#e11d48}.cal .sa{color:#2563eb}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2f3e52;color:#fff;padding:9px 18px;border-radius:30px;font-size:14px;z-index:30;width:max-content;max-width:90vw}
+.sm header{padding:11px 16px;font-size:15px}.sm header button{font-size:22px}
+.sm main{padding:12px;font-size:13px}
+.sm .sum{padding:9px 11px;border-radius:12px;font-size:11px}.sm .sum b{font-size:16px;word-break:keep-all;overflow-wrap:anywhere}
+.sm .big{padding:10px;margin-top:10px;font-size:13px;border-radius:12px}
+.sm .row{gap:8px;margin-top:8px}.sm .field{padding:8px 10px;font-size:12px;border-radius:10px}
+.sm .item{padding:8px 11px;margin-top:7px;border-radius:11px;font-size:13px}.sm .item small{font-size:11px;line-height:1.5}
+.sm .empty{padding:22px 0}
+.sm .fr{margin-top:8px}.sm .fr>label{width:58px;font-size:13px}
+.sm .fr input,.sm .fr select{padding-top:6px;padding-bottom:6px;font-size:13px}
+.sm .pm{width:32px;height:32px;font-size:17px}.sm .quick{margin-top:8px}.sm .quick button{font-size:11px;padding:5px 0}
+</style>
+<div class="dim" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"><header><button id="back" aria-label="뒤로">‹</button><span id="mTitle"></span><button id="close" aria-label="닫기">×</button></header><main id="mBody"></main></div></div>
+<div class="dim" id="ask" hidden style="z-index:20"><div class="sheet" style="padding:20px"><p id="askText" style="font-weight:500;overflow-wrap:anywhere"></p><input class="field" id="askInput" style="margin-top:12px"><div class="row"><button class="big ghost" id="askNo">취소</button><button class="big" id="askYes">확인</button></div></div></div>
+<div id="toast" hidden></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id), KEY='diary.v1';
+const WK=['일','월','화','수','목','금','토'], pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const won=n=>Number(n||0).toLocaleString('ko-KR')+'원';
+/* store: {bucket:{items:{key:{...,u}}}}  d-YYYY-MM=날짜, e-YYYY-MM=경조사, opt=목록 */
+let S={}; try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let cur=new Date(), memoMode=false, col=null;
+const items=b=>(S[b]&&S[b].items)||{};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!col)toast('이 기기에 저장하지 못했습니다. 백업해 주세요.')}};
+const timers={}, busy={};
+function push(b){ if(!col)return; clearTimeout(timers[b]); timers[b]=setTimeout(async()=>{
+  if(busy[b])return push(b); busy[b]=1;
+  try{await col.doc(b).set({items:S[b].items})}catch(e){toast('온라인 저장 실패 · 잠시 후 다시 시도합니다');setTimeout(()=>push(b),15000)}
+  busy[b]=0},700)}
+function put(b,k,v){(S[b]??={items:{}}).items[k]={...v,u:Date.now()};persist();push(b)}
+const day=s=>items('d-'+s.slice(0,7))[s]||{h:{},m:''};
+const hasDay=s=>{const d=day(s);return !!(d.m||Object.values(d.h||{}).some(Boolean))};
+const events=()=>Object.keys(S).filter(b=>b.startsWith('e-')).flatMap(b=>Object.entries(items(b)).map(([id,v])=>({...v,id,b}))).filter(e=>!e.del).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+const DEF={kinds:['결혼','장례','돌잔치','생일','환갑·칠순','개업','집들이','기타'],rels:['가족','친척','친구','직장','이웃','지인']};
+const opts=k=>items('opt')[k]?.v||DEF[k];
+
+let tt; function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)}
+function ask(text,{input,ok='확인'}={}){return new Promise(r=>{$('askText').textContent=text;const i=$('askInput');i.hidden=!input;i.value='';$('askYes').textContent=ok;$('ask').hidden=false;if(input)i.focus();
+  const done=v=>{$('ask').hidden=true;r(v)};$('askYes').onclick=()=>done(input?i.value.trim():true);$('askNo').onclick=()=>done(null)})}
+
+const grow=t=>{const b=$('body'),y=b.scrollTop;t.style.height='0';t.style.height=t.scrollHeight+'px';b.scrollTop=y};
+function render(){
+  $('monthLabel').textContent=`${cur.getFullYear()}년 ${cur.getMonth()+1}월`;
+  $('coverYear').textContent=cur.getFullYear();
+  if($('page').hidden)return;
+  const k=ymd(cur), d=day(k);
+  $('dNum').textContent=cur.getDate(); $('dYm').textContent=`${cur.getFullYear()}. ${cur.getMonth()+1}`;
+  $('dWk').textContent=WK[cur.getDay()]+'요일'; $('pageNo').textContent=`- ${cur.getDate()} -`;
+  $('modeBtn').className='pill'+(memoMode?' on':''); $('modeBtn').querySelector('span').textContent=memoMode?'일정표':'메모장';
+  $('modeName').textContent=memoMode?'메모장 모드':'일정표 모드';
+  const body=$('body');
+  if(memoMode){body.innerHTML='<textarea id="memo" aria-label="메모" placeholder="점선 줄칸 위를 터치하여 오늘의 생각과 메모를&#10;자유롭게 적어보세요..."></textarea>';$('memo').value=d.m||''}
+  else{body.innerHTML=Array.from({length:18},(_,i)=>{const h=i+6;return `<div class="slot"><label for="h${h}">${pad(h)}:00<small>${h<12?'오전 '+h:h==12?'낮 12':'오후 '+(h-12)}시</small></label><textarea id="h${h}" data-h="${pad(h)}" rows="1" placeholder="터치하여 메모 작성..."></textarea></div>`}).join('');
+    body.querySelectorAll('textarea').forEach(t=>t.value=d.h?.[t.dataset.h]||'')}
+  body.querySelectorAll('textarea').forEach(t=>{if(t.value)grow(t)});
+}
+$('body').addEventListener('input',e=>{const t=e.target,k=ymd(cur),d=day(k),n={h:{...d.h},m:d.m||''};
+  if(t.id==='memo')n.m=t.value;else n.h[t.dataset.h]=t.value;put('d-'+k.slice(0,7),k,n);grow(t)});
+const open=()=>{$('cover').hidden=true;$('page').hidden=false;render();$('body').scrollTop=0};
+const go=d=>{cur=d;open()};
+const shiftDay=n=>go(new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+n));
+const shiftMonth=n=>{const y=cur.getFullYear(),m=cur.getMonth()+n;cur=new Date(y,m,Math.min(cur.getDate(),new Date(y,m+1,0).getDate()));render()};
+$('cover').onclick=open; $('coverBtn').onclick=()=>{$('page').hidden=true;$('cover').hidden=false};
+$('todayBtn').onclick=()=>go(new Date()); $('prevD').onclick=()=>shiftDay(-1); $('nextD').onclick=()=>shiftDay(1);
+$('prevY').onclick=()=>shiftMonth(-12); $('nextY').onclick=()=>shiftMonth(12); $('prevM').onclick=()=>shiftMonth(-1); $('nextM').onclick=()=>shiftMonth(1);
+$('modeBtn').onclick=()=>{memoMode=!memoMode;render();$('body').scrollTop=0};
+let sx,sy; $('page').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('page').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>80&&Math.abs(dy)<50&&!String(getSelection()))shiftDay(dx<0?1:-1)},{passive:true});
+
+let goBack=null;
+function modal(title,html,back){$('modal').classList.toggle('sm',title.startsWith('경조사'));$('mTitle').textContent=title;$('mBody').innerHTML=html;goBack=back||null;$('back').hidden=!back;$('modal').hidden=false;$('mBody').scrollTop=0}
+const closeM=()=>$('modal').hidden=true; $('close').onclick=closeM; $('back').onclick=()=>goBack&&goBack();
+
+$('monthBtn').onclick=()=>calendar(new Date(cur.getFullYear(),cur.getMonth(),1));
+function calendar(m){
+  const y=m.getFullYear(),mo=m.getMonth();
+  let h=`<div class="fr"><button class="pm minus" id="cp">‹</button><input type="month" id="cm" value="${y}-${pad(mo+1)}"><button class="pm minus" id="cn">›</button></div><div class="cal">${WK.map(w=>`<span>${w}</span>`).join('')}${'<i></i>'.repeat(m.getDay())}`;
+  for(let i=1,n=new Date(y,mo+1,0).getDate();i<=n;i++){const d=new Date(y,mo,i),k=ymd(d);h+=`<button data-d="${i}" class="${hasDay(k)?'has ':''}${k===ymd(cur)?'sel':d.getDay()==0?'su':d.getDay()==6?'sa':''}">${i}</button>`}
+  modal('날짜 선택',h+'</div>');
+  $('cp').onclick=()=>calendar(new Date(y,mo-1,1));$('cn').onclick=()=>calendar(new Date(y,mo+1,1));
+  $('cm').onchange=e=>{const[a,b]=e.target.value.split('-');if(a)calendar(new Date(a,b-1,1))};
+  $('mBody').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{closeM();go(new Date(y,mo,+b.dataset.d))});
+}
+
+$('searchBtn').onclick=()=>{
+  modal('검색','<input class="field" id="q" placeholder="일정·메모·경조사 검색"><div id="res"></div>');
+  $('q').oninput=()=>{const q=$('q').value.trim().toLowerCase(),r=[];
+    if(q){Object.keys(S).filter(b=>b.startsWith('d-')).forEach(b=>Object.entries(items(b)).forEach(([k,d])=>{
+        Object.entries(d.h||{}).forEach(([h,t])=>{if(t.toLowerCase().includes(q))r.push({k,w:h+':00',t,memo:false})});
+        if((d.m||'').toLowerCase().includes(q))r.push({k,w:'메모장',t:d.m,memo:true})}));
+      events().forEach(e=>{const t=[e.name,e.kind,e.rel,e.memo,e.tel].filter(Boolean).join(' · ');if(t.toLowerCase().includes(q))r.push({k:e.date,w:'경조사',t,ev:e})});
+      r.sort((a,b)=>b.k.localeCompare(a.k))}
+    $('res').innerHTML=r.length?r.slice(0,100).map((x,i)=>`<button class="item" data-i="${i}"><small>${esc(x.k)} · ${esc(x.w)}</small>${esc(x.t.slice(0,90))}</button>`).join(''):q?'<p class="empty">검색 결과가 없습니다.</p>':'';
+    $('res').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const x=r[b.dataset.i];if(x.ev)return form(x.ev);closeM();memoMode=x.memo;const[a,c,d]=x.k.split('-');go(new Date(a,c-1,d))})};
+  $('q').focus();
+};
+
+let fq='',ff='all';
+$('eventBtn').onclick=()=>{fq='';ff='all';list()};
+function list(){
+  const all=events(),sum=t=>all.filter(e=>e.t===t).reduce((a,e)=>a+Number(e.amt||0),0);
+  modal('경조사 노트',`<div class="sums"><div class="sum out">보낸 금액 (지출)<b>${won(sum('out'))}</b></div><div class="sum in">받은 금액 (수입)<b>${won(sum('in'))}</b></div></div><button class="big" id="add">+ 경조사 내역 입력하기</button><div class="row"><input class="field" id="fq" placeholder="이름·행사·관계·메모 검색..."><select class="field" id="ff" style="width:96px"><option value="all">전체</option><option value="in">수입</option><option value="out">지출</option></select></div><div id="rows"></div>`);
+  const rows=()=>{const r=all.filter(e=>(ff==='all'||e.t===ff)&&[e.name,e.kind,e.rel,e.memo].join(' ').toLowerCase().includes(fq.toLowerCase()));
+    $('rows').innerHTML=r.length?r.map((e,i)=>`<button class="item" data-i="${i}"><div><span>${esc(e.name)} · ${esc(e.kind)}</span><span class="${e.t==='in'?'in':'out'}">${e.t==='in'?'+':'-'}${won(e.amt)}</span></div><small>${esc([e.date,e.rel,e.tel].filter(Boolean).join(' · '))}</small><small>${esc(e.memo)}</small></button>`).join(''):`<p class="empty">${all.length?'조건에 맞는 내역이 없습니다.':'등록된 경조사 내역이 없습니다.'}</p>`;
+    $('rows').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>form(r[b.dataset.i]))};
+  $('fq').value=fq;$('ff').value=ff;$('fq').oninput=e=>{fq=e.target.value;rows()};$('ff').onchange=e=>{ff=e.target.value;rows()};$('add').onclick=()=>form();rows();
+}
+function form(ev){
+  const e=ev||{t:'out',date:ymd(cur),name:'',tel:'',kind:opts('kinds')[0],rel:'',amt:0,memo:''};
+  const sel=(id,key,label,v,blank)=>`<div class="fr"><label for="${id}">${label}</label><select id="${id}">${blank?`<option value="">${blank}</option>`:''}${[...new Set([...opts(key),v].filter(Boolean))].map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select><button class="pm" data-add="${key}" data-s="${id}" aria-label="${label} 추가">+</button><button class="pm minus" data-del="${key}" data-s="${id}" aria-label="${label} 삭제">−</button></div>`;
+  const txt=(id,label,v,ph,type='text',mode='')=>`<div class="fr"><label for="${id}">${label}</label><input id="${id}" type="${type}" ${mode?`inputmode="${mode}"`:''} value="${esc(v)}" placeholder="${ph}"></div>`;
+  modal(ev?'경조사 내역 수정':'경조사 내역 입력',`<div class="radios"><label class="in"><input type="radio" name="t" value="in"${e.t==='in'?' checked':''}> 받은돈 (수입)</label><label class="out"><input type="radio" name="t" value="out"${e.t!=='in'?' checked':''}> 나간돈 (지출)</label></div>`
+    +txt('fd','날짜',e.date,'','date')+txt('fn','이름',e.name,'직접 입력')+txt('ft','전화번호',e.tel,'선택 입력','tel')
+    +sel('fk','kinds','경조사',e.kind)+sel('fr','rels','관계',e.rel,'관계 선택 (선택)')
+    +txt('fa','금액',e.amt?Number(e.amt).toLocaleString():'','직접 입력 또는 아래 버튼','text','numeric')
+    +`<div class="quick"><button data-v="10000">+만원</button><button data-v="50000">+오만원</button><button data-v="100000">+십만원</button><button data-v="0">재입력</button></div>`
+    +txt('fm','메모',e.memo,'장소, 특이사항 등 입력')+`<button class="big" id="save">저장</button>${ev?'<button class="big red" id="del">삭제</button>':''}`,list);
+  const a=$('fa'),num=()=>Number(a.value.replace(/\D/g,''));
+  a.oninput=()=>a.value=num()?num().toLocaleString():'';
+  $('mBody').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;a.value=v?(num()+v).toLocaleString():''});
+  $('mBody').querySelectorAll('[data-add]').forEach(b=>b.onclick=async()=>{const k=b.dataset.add,v=await ask('추가할 항목 이름을 입력하세요.',{input:true});if(!v)return;
+    const s=$(b.dataset.s);put('opt',k,{v:[...new Set([...opts(k),v])]});if(![...s.options].some(o=>o.value===v))s.add(new Option(v,v));s.value=v});
+  $('mBody').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const k=b.dataset.del,s=$(b.dataset.s),v=s.value;if(!v)return toast('삭제할 항목을 먼저 선택하세요.');
+    if(await ask(`'${v}' 항목을 목록에서 삭제할까요?`,{ok:'삭제'})){put('opt',k,{v:opts(k).filter(x=>x!==v)});s.remove(s.selectedIndex)}});
+  const bucket=ev?ev.b:'e-'+ymd(new Date()).slice(0,7), id=ev?ev.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  $('save').onclick=()=>{const name=$('fn').value.trim();if(!name)return toast('이름을 입력하세요.');if(!$('fd').value)return toast('날짜를 선택하세요.');
+    put(bucket,id,{t:$('mBody').querySelector('[name=t]:checked').value,date:$('fd').value,name,tel:$('ft').value.trim(),kind:$('fk').value,rel:$('fr').value,amt:num(),memo:$('fm').value.trim()});toast('저장했습니다.');list()};
+  if(ev)$('del').onclick=async()=>{if(await ask('이 내역을 삭제할까요?',{ok:'삭제'})){put(bucket,id,{del:true});list()}};
+}
+
+let downloads=null;
+$('backupBtn').onclick=async()=>{
+  const data=JSON.stringify({app:'diary',v:1,store:S}),filename=`diary-backup-${ymd(new Date())}.json`;
+  if(downloads){try{await downloads.save({filename,data});toast('백업 파일을 저장했습니다.')}catch(e){toast('백업이 저장되지 않았습니다.')}return}
+  modal('백업','<p>아래 내용을 복사해 메모 앱 등에 보관하세요.</p><textarea class="field" id="dump" rows="8" readonly></textarea><button class="big" id="copy">복사하기</button>');
+  $('dump').value=data;$('copy').onclick=()=>navigator.clipboard.writeText(data).then(()=>toast('복사했습니다.'),()=>{$('dump').select();toast('길게 눌러 복사해 주세요.')});
+};
+function restore(text){
+  let src;try{const j=JSON.parse(text);if(j.app!=='diary')throw 0;src=j.store}catch(e){return toast('이 다이어리의 백업 파일이 아닙니다.')}
+  ask('백업 내용을 불러올까요? 같은 날짜·내역은 백업 내용으로 바뀝니다.',{ok:'복원'}).then(ok=>{if(!ok)return;
+    for(const[b,doc]of Object.entries(src||{})){if(!/^(opt|[de]-\d{4}-\d\d)$/.test(b))continue;for(const[k,v]of Object.entries(doc.items||{}))put(b,k,v)}
+    closeM();render();toast('복원했습니다.')});
+}
+$('restoreBtn').onclick=()=>{modal('복원','<button class="big" id="pick">백업 파일 선택</button><p style="margin-top:16px">또는 복사해 둔 내용을 붙여넣으세요.</p><textarea class="field" id="paste" rows="6"></textarea><button class="big ghost" id="doPaste">붙여넣은 내용 복원</button>');
+  $('pick').onclick=()=>$('file').click();$('doPaste').onclick=()=>restore($('paste').value)};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)restore(await f.text())};
+
+render();
+(async()=>{
+  if(!window.claude?.use)return;
+  claude.use('downloads').then(d=>downloads=d);
+  const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  const uid=db&&user&&await user.id(); if(!uid)return;
+  const c=db.collection(`data/users/${uid}/lists/diary`); let synced=false;
+  c.onSnapshot(snap=>{
+    if(snap.metadata?.fromCache&&!synced)return;
+    let changed=false; const remote={};
+    snap.docs.forEach(doc=>{remote[doc.id]=doc.data().items||{};
+      for(const[k,v]of Object.entries(remote[doc.id])){const t=(S[doc.id]??={items:{}}).items;if(!t[k]||v.u>t[k].u){t[k]=JSON.parse(JSON.stringify(v));changed=true}}});
+    col=c;
+    if(!synced){synced=true;for(const b in S)if(Object.entries(items(b)).some(([k,v])=>!remote[b]?.[k]||v.u>remote[b][k].u))push(b)}
+    if(changed){persist();const a=document.activeElement;if(!a||!/TEXTAREA|INPUT|SELECT/.test(a.tagName))render()}
+  },()=>toast('온라인 동기화에 연결하지 못했습니다.'));
+})();
+})();
+</script>
 </body>
 </html>
